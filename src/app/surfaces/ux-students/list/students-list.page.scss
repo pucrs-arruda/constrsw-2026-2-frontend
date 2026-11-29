@@ -1,0 +1,80 @@
+/* Mesmo layout da UX-EMPLOYEES (Épico 0) para a SPA manter uma só cara. */
+.students-list {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  /* folga para o conteúdo não ficar sob o FAB */
+  padding-bottom: 5.5rem;
+}
+
+.students-list__page-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.students-list__titles {
+  min-width: 0;
+  flex: 1 1 16rem;
+}
+
+.students-list__title {
+  margin: 0 0 0.35rem;
+  font: var(--mat-sys-headline-small);
+  color: var(--mat-sys-on-surface);
+}
+
+.students-list__title:focus {
+  outline: none;
+}
+
+.students-list__caption {
+  margin: 0;
+  font: var(--mat-sys-body-medium);
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.students-list__toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 0.75rem 1rem;
+  width: 100%;
+  padding: 0.75rem 1rem;
+  border-radius: 12px;
+  background: var(--mat-sys-surface-container-low);
+}
+
+.students-list__search {
+  flex: 1 1 12rem;
+  max-width: 20rem;
+  width: 100%;
+}
+
+.students-list__fab {
+  position: fixed;
+  inset-inline-end: 1rem;
+  inset-block-end: 1rem;
+  z-index: 4;
+  min-width: 56px;
+  min-height: 56px;
+}
+
+@media (max-width: 599.98px) {
+  .students-list__toolbar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  /* Em coluna, o flex-basis de 12rem viraria altura do campo. */
+  .students-list__search {
+    flex: 0 0 auto;
+    max-width: none;
+  }
+}

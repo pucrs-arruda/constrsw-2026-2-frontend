@@ -1,0 +1,102 @@
+<section class="my-lessons" aria-labelledby="my-lessons-title">
+  <header class="my-lessons__page-header">
+    <h1 id="my-lessons-title" class="my-lessons__title" tabindex="-1">Minhas aulas</h1>
+    <p class="my-lessons__caption">
+      Aulas das turmas em que você está matriculado no semestre em curso, com a sala efetiva, o
+      tópico e a indicação de avaliação.
+    </p>
+  </header>
+
+  @if (bannerKind(); as kind) {
+    <app-alert-banner [kind]="kind" [message]="bannerMessage()" />
+  }
+
+  @if (loading()) {
+    <app-skeleton-block label="Carregando suas aulas…" [lines]="6" />
+  } @else if (bannerKind()) {
+    <app-empty-state
+      title="Aulas indisponíveis."
+      message="A lista de aulas não é montada pela metade. Tente novamente em instantes."
+    >
+      <button emptyCta mat-stroked-button type="button" (click)="load()">Tentar novamente</button>
+    </app-empty-state>
+  } @else if (noStudent()) {
+    <app-empty-state
+      title="Cadastro de aluno não encontrado."
+      message="Seu usuário não está vinculado a um aluno cadastrado. Procure a secretaria do curso."
+    />
+  } @else if (view(); as v) {
+    @if (classCount() === 0) {
+      <app-empty-state
+        title="Nenhuma turma no semestre em curso."
+        message="Quando você for matriculado em uma turma, as aulas aparecerão aqui."
+      />
+    } @else {
+      <div class="my-lessons__toolbar">
+        <mat-button-toggle-group
+          [value]="filter()"
+          (change)="onFilterChange($event.value)"
+          aria-label="Quais aulas mostrar"
+          hideSingleSelectionIndicator
+        >
+          <mat-button-toggle value="upcoming">Próximas</mat-button-toggle>
+          <mat-button-toggle value="all">Todas</mat-button-toggle>
+        </mat-button-toggle-group>
+      </div>
+
+      @if (visibleLessons().length) {
+        <ol class="my-lessons__list" aria-label="Aulas">
+          @for (lesson of visibleLessons(); track lesson.id) {
+            <li class="my-lessons__card" [class.my-lessons__card--past]="lesson.past">
+              <p class="my-lessons__when">{{ lesson.dateLabel }} · Faixa {{ lesson.timeSlotId }}</p>
+              <h2 class="my-lessons__topic">{{ lesson.title }}</h2>
+              <p class="my-lessons__room" [class.my-lessons__room--remote]="lesson.remote">
+                {{ lesson.roomLabel }}
+              </p>
+              <p class="my-lessons__meta">
+                @if (lesson.hasAssessment) {
+                  <span class="my-lessons__assessment">Avaliação</span>
+                } @else {
+                  <span>Sem avaliação</span>
+                }
+                <span aria-hidden="true"> · </span>
+                <span>{{ lesson.classLabel }}</span>
+              </p>
+            </li>
+          }
+        </ol>
+      } @else if (hasAnyLesson()) {
+        <app-empty-state
+          title="Nenhuma aula nos próximos dias."
+          message="Escolha Todas para ver também as aulas que já aconteceram."
+        />
+      } @else {
+        <app-empty-state
+          title="Nenhuma aula cadastrada para as suas turmas."
+          message="As aulas aparecerão aqui assim que forem geradas pela coordenação."
+        />
+      }
+
+      @for (plan of v.plans; track plan.classId) {
+        <section class="my-lessons__plan" [attr.aria-labelledby]="'plan-' + plan.classId">
+          <h2 [id]="'plan-' + plan.classId" class="my-lessons__plan-title">
+            Plano de ensino (leitura) — {{ plan.courseLabel }}
+          </h2>
+          <p class="my-lessons__plan-class">{{ plan.classLabel }}</p>
+          @if (plan.items.length) {
+            <ol class="my-lessons__plan-items">
+              @for (item of plan.items; track item.id) {
+                <li>
+                  <span class="my-lessons__plan-kind">{{ item.kindLabel }}</span>
+                  {{ item.statement }}
+                </li>
+              }
+            </ol>
+          } @else {
+            <p class="my-lessons__plan-empty">A disciplina ainda não publicou itens do plano.</p>
+          }
+        </section>
+      }
+    }
+  }
+</section>
