@@ -1,0 +1,65 @@
+<section class="page" aria-labelledby="professors-heading">
+  <h1 id="professors-heading">Professores</h1>
+
+  <div class="toolbar">
+    <mat-form-field appearance="outline" subscriptSizing="dynamic">
+      <mat-label>Buscar por nome</mat-label>
+      <input matInput type="search" [formControl]="search" />
+    </mat-form-field>
+    @if (access.canWrite()) {
+      <button mat-flat-button type="button" [disabled]="loading()" (click)="openForm()">
+        Novo professor
+      </button>
+    }
+  </div>
+
+  @if (error(); as failure) {
+    <app-alert-banner [kind]="failure.bannerKind ?? 'refusal'" [message]="failure.message" />
+    <button mat-stroked-button type="button" (click)="load()">Tentar novamente</button>
+  } @else if (loading()) {
+    <app-skeleton-block label="Carregando professores…" />
+  } @else if (rows().length && compact()) {
+    <ul class="professors-list" role="list">
+      @for (row of rows(); track row.id) {
+        <li>
+          <div class="professor-summary">
+            @if (hasDetail) {
+              <a class="professor-name" [routerLink]="['/professores', row.id]">{{
+                row.employeeName
+              }}</a>
+            } @else {
+              <span class="professor-name">{{ row.employeeName }}</span>
+            }
+            <span class="professor-appointment">{{ row.appointmentLabel }}</span>
+          </div>
+          @if (hasDetail || access.canWrite()) {
+            <button mat-button type="button" [matMenuTriggerFor]="rowMenu">Mais ações</button>
+            <mat-menu #rowMenu="matMenu" xPosition="before">
+              @if (hasDetail) {
+                <a mat-menu-item [routerLink]="['/professores', row.id]">Abrir</a>
+              }
+              @if (access.canWrite()) {
+                <button mat-menu-item type="button" (click)="openEdit(row)">Editar</button>
+              }
+            </mat-menu>
+          }
+        </li>
+      }
+    </ul>
+  } @else if (rows().length) {
+    <app-responsive-data-table
+      [columns]="columns"
+      [rows]="rows()"
+      [showOpen]="hasDetail"
+      [showEdit]="access.canWrite()"
+      [showDelete]="false"
+      (openRow)="openDetail($event)"
+      (editRow)="openEdit($event)"
+    />
+  } @else {
+    <app-empty-state
+      title="Nenhum professor encontrado"
+      [message]="search.value.trim() ? 'Digite outro nome para buscar.' : ''"
+    />
+  }
+</section>
