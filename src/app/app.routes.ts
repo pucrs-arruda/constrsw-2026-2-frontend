@@ -50,13 +50,14 @@ export const routes: Routes = [
       },
       {
         path: 'professores',
-        component: SurfacePlaceholder,
-        data: { title: 'Professores' },
+        loadChildren: () =>
+          import('./surfaces/ux-professors/ux-professors.routes').then((m) => m.PROFESSORS_ROUTES),
       },
       {
+        // UX-STUDENTS (Grupo 04).
         path: 'alunos',
-        component: SurfacePlaceholder,
-        data: { title: 'Alunos' },
+        loadChildren: () =>
+          import('./surfaces/ux-students/ux-students.routes').then((m) => m.UX_STUDENTS_ROUTES),
       },
       {
         // UX-ROOMS (Grupo 08). Único ponto de contato da superfície com o shell: um
@@ -67,13 +68,18 @@ export const routes: Routes = [
       },
       {
         path: 'recursos',
-        component: SurfacePlaceholder,
-        data: { title: 'Recursos' },
+        loadChildren: () =>
+          import('./surfaces/ux-resources/ux-resources.routes').then(
+            (m) => m.UX_RESOURCES_ROUTES,
+          ),
       },
       {
         path: 'disciplinas',
-        component: SurfacePlaceholder,
-        data: { title: 'Disciplinas' },
+        loadComponent: () => import('./features/courses/courses.page').then(m => m.CoursesPage),
+      },
+      {
+        path: 'disciplinas/:id',
+        loadComponent: () => import('./features/courses/courses.page').then(m => m.CoursesPage),
       },
       {
         path: 'turmas',
@@ -87,13 +93,16 @@ export const routes: Routes = [
       },
       {
         path: 'plano-roster',
-        component: SurfacePlaceholder,
-        data: { title: 'Plano + roster' },
+        loadComponent: () =>
+          import('./surfaces/ux-professor-view/professor-view.page').then(
+            (m) => m.ProfessorViewPage,
+          ),
       },
       {
+        // UX-STUDENT-READ (Grupo 04).
         path: 'minhas-aulas',
-        component: SurfacePlaceholder,
-        data: { title: 'Minhas aulas' },
+        loadComponent: () =>
+          import('./surfaces/ux-student-read/my-lessons.page').then((m) => m.MyLessonsPage),
       },
     ],
   },

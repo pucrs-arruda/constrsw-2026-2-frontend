@@ -1,0 +1,80 @@
+<section class="students-list" aria-labelledby="students-list-title">
+  <header class="students-list__page-header">
+    <div class="students-list__titles">
+      <h1 id="students-list-title" class="students-list__title" tabindex="-1">Alunos</h1>
+      <p class="students-list__caption">
+        Consulte o cadastro de alunos, as turmas em que estão matriculados no semestre em curso e
+        abra o detalhe de cada registro.
+      </p>
+    </div>
+  </header>
+
+  <div class="students-list__toolbar">
+    <mat-form-field appearance="outline" class="students-list__search" subscriptSizing="dynamic">
+      <mat-label>Buscar</mat-label>
+      <input
+        matInput
+        type="search"
+        name="students-search"
+        autocomplete="off"
+        [ngModel]="searchQuery()"
+        (ngModelChange)="onSearchInput($event)"
+      />
+    </mat-form-field>
+  </div>
+
+  @if (bannerKind(); as kind) {
+    <app-alert-banner [kind]="kind" [message]="bannerMessage()" />
+  }
+
+  @if (loading()) {
+    <app-skeleton-block label="Carregando alunos…" [lines]="5" />
+  } @else if (listUnavailable()) {
+    <app-empty-state
+      title="Lista indisponível."
+      message="A lista de alunos não é montada pela metade. Tente novamente em instantes."
+    >
+      <button emptyCta mat-stroked-button type="button" (click)="reload()">Tentar novamente</button>
+    </app-empty-state>
+  } @else if (showEmpty()) {
+    <app-empty-state
+      title="Nenhum aluno cadastrado ainda."
+      [message]="
+        canWrite()
+          ? 'Use o botão Novo aluno para cadastrar o primeiro aluno.'
+          : 'Os alunos cadastrados aparecerão aqui.'
+      "
+    />
+  } @else if (showNoSearchResults()) {
+    <app-empty-state
+      title="Nenhum resultado para a busca."
+      message="Ajuste o termo ou limpe a busca para ver todos os alunos."
+    />
+  } @else if (showTable()) {
+    <app-responsive-data-table
+      [columns]="columns"
+      [rows]="filteredRows()"
+      [showOpen]="true"
+      [showEdit]="canWrite()"
+      [showDelete]="canWrite()"
+      (openRow)="onOpenRow($event)"
+      (editRow)="onEditRow($event)"
+      (deleteRow)="onDeleteRow($event)"
+    />
+  }
+
+  @if (canWrite()) {
+    <button
+      mat-fab
+      extended
+      color="primary"
+      type="button"
+      class="students-list__fab"
+      aria-label="Novo aluno"
+      (click)="onCreate()"
+    >
+      <mat-icon fontSet="material-symbols-outlined" aria-hidden="true">add</mat-icon>
+      Novo aluno
+    </button>
+  }
+</section>

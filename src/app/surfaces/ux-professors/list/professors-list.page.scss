@@ -1,0 +1,84 @@
+.page {
+  display: grid;
+  gap: 1rem;
+  min-width: 0;
+}
+
+h1 {
+  margin: 0;
+  color: var(--mat-sys-on-surface);
+  font: var(--mat-sys-headline-small);
+}
+
+.toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  padding: 0.75rem 1rem;
+  border-radius: 0.75rem;
+  background: var(--mat-sys-surface-container-low);
+}
+
+.toolbar mat-form-field {
+  flex: 1 1 15rem;
+  min-width: 0;
+  max-width: 20rem;
+}
+
+.page > button {
+  justify-self: start;
+}
+
+@media (max-width: 599px) {
+  .toolbar mat-form-field {
+    max-width: none;
+  }
+
+  .toolbar button {
+    min-height: 48px;
+  }
+}
+
+.professors-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.professors-list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding-block: 0.625rem;
+  border-bottom: 1px solid var(--mat-sys-outline-variant);
+}
+
+.professors-list button {
+  flex-shrink: 0;
+  min-height: 48px;
+}
+
+.professor-summary {
+  display: grid;
+  min-width: 0;
+  gap: 0.125rem;
+}
+
+.professor-name,
+.professor-appointment {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.professor-name {
+  font: var(--mat-sys-body-large);
+}
+
+.professor-appointment {
+  color: var(--mat-sys-on-surface-variant);
+  font: var(--mat-sys-body-small);
+}
