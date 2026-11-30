@@ -44,6 +44,17 @@ npm run build
 
 Compose (raiz do monorepo): serviço `frontend` → `FRONTEND_EXTERNAL_PORT` (**4200** no `.env` e no padrão do `docker-compose.yml`) → container `:80` + `/health`.
 
+## Catálogos locais para testar Turmas e Aulas
+
+Na raiz do base, com os serviços no ar, execute
+`DEMO_CONFIRM_LOCAL=yes python3 scripts/seed-lessons-demo.py`.
+O seed idempotente disponibiliza Construção de Software, Engenharia de Software e
+Sistemas Distribuídos (DEMO), além de Ana Demo, Bruno Demo e Carla Demo.
+Entre como coordenador em `http://localhost:4200`, abra Turmas → Nova turma e
+selecione uma disciplina, um professor e uma sala. Os dados são fictícios e ficam
+nos bancos locais; a interface continua consumindo os serviços reais pelo BFF.
+A geração automática de aulas depende de `weeklySlots` em Classes.
+
 ## Contrato
 
 Apontar o pacote SPEC:
