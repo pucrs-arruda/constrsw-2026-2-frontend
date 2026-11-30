@@ -1,0 +1,48 @@
+:host {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: calc(100dvh - 68px);
+}
+
+.status-board {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+  background: var(--mat-sys-surface);
+}
+
+.status-board__bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.35rem 1rem;
+  padding: 0.75rem 1.5rem;
+  border-bottom: 1px solid var(--mat-sys-outline-variant);
+  background: var(--mat-sys-surface-container-lowest);
+}
+
+.status-board__title {
+  margin: 0;
+  font: var(--mat-sys-title-large);
+  color: var(--mat-sys-primary);
+}
+
+.status-board__caption {
+  margin: 0;
+  font: var(--mat-sys-body-medium);
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.status-board__frame {
+  flex: 1 1 auto;
+  width: 100%;
+  min-height: 0;
+  border: 0;
+  background: var(--mat-sys-surface);
+}
+
+:host-context(.app-shell--compact) .status-board__bar {
+  padding: 0.75rem 1rem;
+}

@@ -14,7 +14,7 @@ export class SurfacePlaceholder {
   private readonly route = inject(ActivatedRoute);
 
   readonly title = toSignal(
-    this.route.data.pipe(map((data) => (data['title'] as string) || 'Superfície')),
-    { initialValue: 'Superfície' },
+    this.route.data.pipe(map((data) => (data['title'] as string) || 'Tela')),
+    { initialValue: 'Tela' },
   );
 }

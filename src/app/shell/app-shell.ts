@@ -25,7 +25,7 @@ import {
   identityDisplayName,
   identityInitials,
 } from './identity-api';
-import { NAV_ITEMS } from './nav-items';
+import { NAV_ITEMS, STATUS_NAV_ITEM } from './nav-items';
 
 const EXPANDED_QUERY = '(min-width: 1024px)';
 const COMPACT_QUERY = '(max-width: 599.98px)';
@@ -57,6 +57,7 @@ export class AppShell implements OnInit {
   private readonly destroyRef = inject(DestroyRef);
 
   readonly navItems = NAV_ITEMS;
+  readonly statusNavItem = STATUS_NAV_ITEM;
   readonly identityFallback = 'Identidade indisponível.';
   readonly sidenavId = 'app-shell-nav';
 

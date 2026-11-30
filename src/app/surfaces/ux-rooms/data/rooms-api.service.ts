@@ -40,7 +40,7 @@ function isNotFound(error: HttpErrorResponse): boolean {
   return error.status === 404;
 }
 
-/** Converte o erro do `BffClient` (ou do `HttpClient`) no `ApiError` da superfície. */
+/** Converte o erro do `BffClient` (ou do `HttpClient`) no `ApiError` da tela. */
 function apiFailure(error: unknown): Observable<never> {
   if (error instanceof BffRequestError) return throwError(() => toApiError(error.http));
   if (error instanceof HttpErrorResponse) return throwError(() => toApiError(error));

@@ -23,9 +23,6 @@
   <div class="toolbar-actions">
     <button mat-stroked-button type="button" (click)="filtersOpen.set(!filtersOpen())"
             [attr.aria-expanded]="filtersOpen()" aria-controls="room-filters">Filtros</button>
-    @if (access.canWrite()) {
-      <button mat-flat-button type="button" (click)="openForm()">Nova sala</button>
-    }
   </div>
 
   <div id="room-filters" class="filter-panel" [hidden]="!filtersOpen()">
@@ -85,9 +82,6 @@
         </app-empty-state>
       } @else {
         <app-empty-state title="Nenhuma sala cadastrada ainda.">
-          @if (access.canWrite()) {
-            <button emptyCta mat-flat-button (click)="openForm()">Nova sala</button>
-          }
         </app-empty-state>
       }
     } @else if (layout() === 'compact') {
@@ -164,3 +158,18 @@
     <app-skeleton-block [lines]="5" label="Carregando salas…" />
   }
 </section>
+
+@if (access.canWrite()) {
+  <button
+    mat-fab
+    extended
+    color="primary"
+    type="button"
+    class="app-fab"
+    aria-label="Nova sala"
+    (click)="openForm()"
+  >
+    <mat-icon fontSet="material-symbols-outlined" aria-hidden="true">add</mat-icon>
+    Nova
+  </button>
+}

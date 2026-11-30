@@ -139,7 +139,7 @@ describe('ClassesListPage (Story 1.1)', () => {
 
     const el = fixture.nativeElement as HTMLElement;
     expect(el.textContent).toContain('Nenhuma turma cadastrada ainda.');
-    expect(el.textContent).toContain('Nova turma');
+    expect(el.textContent).toContain('Nova');
   });
 
   it('shows composition banner on 503 error', () => {

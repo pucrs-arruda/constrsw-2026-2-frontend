@@ -43,7 +43,7 @@ PNGs em `frames/`. Deep links usam `node-id` com hífen.
 
 ## Amostra responsiva
 
-Pasta [`responsive/`](responsive/) — compact (~360) e medium (~768) de superfícies-chave (gate CAP-12 / EXPERIENCE *Responsive & Platform*).  
+Pasta [`responsive/`](responsive/) — compact (~360) e medium (~768) de telas-chave (gate CAP-12 / EXPERIENCE *Responsive & Platform*).  
 HTML de apoio: [`closed-cras-responsivo.html`](closed-cras-responsivo.html) (abrir no browser).
 
 | Amostra | Compact | Medium |

@@ -1,4 +1,4 @@
-<section class="page" aria-labelledby="professors-heading">
+<section class="page app-fab-host" aria-labelledby="professors-heading">
   <h1 id="professors-heading">Professores</h1>
 
   <div class="toolbar">
@@ -6,11 +6,6 @@
       <mat-label>Buscar por nome</mat-label>
       <input matInput type="search" [formControl]="search" />
     </mat-form-field>
-    @if (access.canWrite()) {
-      <button mat-flat-button type="button" [disabled]="loading()" (click)="openForm()">
-        Novo professor
-      </button>
-    }
   </div>
 
   @if (error(); as failure) {
@@ -61,5 +56,21 @@
       title="Nenhum professor encontrado"
       [message]="search.value.trim() ? 'Digite outro nome para buscar.' : ''"
     />
+  }
+
+  @if (access.canWrite()) {
+    <button
+      mat-fab
+      extended
+      color="primary"
+      type="button"
+      class="app-fab"
+      aria-label="Novo professor"
+      [disabled]="loading()"
+      (click)="openForm()"
+    >
+      <mat-icon fontSet="material-symbols-outlined" aria-hidden="true">add</mat-icon>
+      Novo
+    </button>
   }
 </section>

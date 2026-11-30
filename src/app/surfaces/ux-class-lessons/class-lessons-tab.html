@@ -3,7 +3,6 @@
     <h2 id="lessons-heading">Aulas da turma</h2>
     <div class="actions">
       @if (permissions().manage) {
-        <button type="button" mat-stroked-button (click)="edit()" [disabled]="busy()">Nova aula</button>
         <button type="button" mat-flat-button (click)="generate()" [disabled]="busy()">
           <mat-icon fontSet="material-symbols-outlined" aria-hidden="true">event_repeat</mat-icon>
           {{ busy() ? 'Aguarde…' : 'Gerar aulas' }}

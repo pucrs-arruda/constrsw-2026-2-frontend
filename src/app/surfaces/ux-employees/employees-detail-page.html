@@ -1,4 +1,4 @@
-<section class="employees-detail" aria-labelledby="employees-detail-title">
+<section class="employees-detail app-fab-host" aria-labelledby="employees-detail-title">
   @if (isCompact()) {
     <a
       class="employees-detail__back"
@@ -112,36 +112,13 @@
           <h2 id="employee-dependents-title" class="employees-detail__panel-title">
             Dependentes
           </h2>
-          @if (canWriteDependents()) {
-            <button
-              mat-flat-button
-              color="primary"
-              type="button"
-              class="employees-detail__cta"
-              (click)="onCreateDependent()"
-            >
-              Novo
-            </button>
-          }
         </div>
 
         @if (showDependentsEmpty()) {
           <app-empty-state
             title="Nenhum dependente cadastrado."
             message="Inclua um dependente para vinculá-lo a este funcionário."
-          >
-            @if (canWriteDependents()) {
-              <button
-                emptyCta
-                mat-flat-button
-                color="primary"
-                type="button"
-                (click)="onCreateDependent()"
-              >
-                Novo
-              </button>
-            }
-          </app-empty-state>
+          />
         } @else if (showDependentsTable()) {
           <app-responsive-data-table
             [columns]="columns"
@@ -155,5 +132,19 @@
         }
       </section>
     </div>
+    @if (canWriteDependents()) {
+      <button
+        mat-fab
+        extended
+        color="primary"
+        type="button"
+        class="app-fab"
+        aria-label="Novo dependente"
+        (click)="onCreateDependent()"
+      >
+        <mat-icon fontSet="material-symbols-outlined" aria-hidden="true">add</mat-icon>
+        Novo
+      </button>
+    }
   }
 </section>

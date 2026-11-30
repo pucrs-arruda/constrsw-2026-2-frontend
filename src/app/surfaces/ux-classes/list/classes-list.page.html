@@ -1,4 +1,4 @@
-<section class="classes-page" aria-labelledby="classes-heading">
+<section class="classes-page app-fab-host" aria-labelledby="classes-heading">
   <header class="classes-page__header">
     <span class="classes-page__context-chip">Contexto · Turmas</span>
     <h1 #pageHeading id="classes-heading" class="classes-page__title" tabindex="-1">
@@ -18,17 +18,6 @@
       placeholder="Buscar..."
       aria-label="Buscar turmas"
     />
-
-    @if (canManage()) {
-      <button
-        type="button"
-        mat-flat-button
-        class="classes-page__cta"
-        (click)="onCreate()"
-      >
-        Nova turma
-      </button>
-    }
   </div>
 
   @if (actionError(); as err) {
@@ -91,5 +80,39 @@
         (deleteRow)="onDeleteRow($event)"
       />
     </div>
+  }
+
+  @if (canManage()) {
+    <button
+      mat-fab
+      extended
+      color="primary"
+      type="button"
+      class="app-fab"
+      aria-label="Nova"
+      [matMenuTriggerFor]="createMenu"
+    >
+      <mat-icon fontSet="material-symbols-outlined" aria-hidden="true">add</mat-icon>
+      Nova
+    </button>
+    <mat-menu #createMenu="matMenu">
+      <button mat-menu-item type="button" (click)="onCreate()">Turma</button>
+      <button
+        mat-menu-item
+        type="button"
+        (click)="onCreateLesson()"
+        [disabled]="classes().length === 0"
+      >
+        Aula
+      </button>
+      <button
+        mat-menu-item
+        type="button"
+        (click)="onCreateReservation()"
+        [disabled]="classes().length === 0"
+      >
+        Reserva
+      </button>
+    </mat-menu>
   }
 </section>

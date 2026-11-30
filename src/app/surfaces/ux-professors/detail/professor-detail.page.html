@@ -1,3 +1,4 @@
+<div class="app-fab-host">
 <header class="page-header">
   <nav aria-label="Localização">
     <a mat-button class="back-desktop" routerLink="/professores">Professores</a>
@@ -41,11 +42,6 @@
     <section class="panel" aria-labelledby="degree-title">
       <div class="panel-heading">
         <h2 id="degree-title">Graus acadêmicos</h2>
-        @if (access.canWrite()) {
-          <button mat-flat-button [disabled]="deleting()" (click)="editDegree(item._id)">
-            Adicionar grau
-          </button>
-        }
       </div>
       @if (actionError(); as error) {
         <app-alert-banner [kind]="error.kind" [message]="error.message" />
@@ -106,6 +102,22 @@
       </ul>
     </section>
   </div>
+  @if (access.canWrite()) {
+    <button
+      mat-fab
+      extended
+      color="primary"
+      type="button"
+      class="app-fab"
+      aria-label="Novo grau"
+      [disabled]="deleting()"
+      (click)="editDegree(item._id)"
+    >
+      <mat-icon fontSet="material-symbols-outlined" aria-hidden="true">add</mat-icon>
+      Novo
+    </button>
+  }
 } @else {
   <app-skeleton-block [lines]="3" label="Carregando professor…" />
 }
+</div>

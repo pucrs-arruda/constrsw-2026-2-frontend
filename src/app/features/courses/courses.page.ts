@@ -2,6 +2,7 @@ import { BreakpointObserver } from '@angular/cdk/layout';
 import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatButtonModule } from '@angular/material/button';
+import { MatIconModule } from '@angular/material/icon';
 import { MatDialog } from '@angular/material/dialog';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
@@ -57,6 +58,7 @@ function searchable(text: string) {
   selector: 'app-courses',
   imports: [
     MatButtonModule,
+    MatIconModule,
     MatFormFieldModule,
     MatInputModule,
     MatTableModule,
@@ -66,6 +68,7 @@ function searchable(text: string) {
     RefusalBannerComponent,
     SkeletonComponent,
   ],
+  host: { class: 'app-fab-host' },
   templateUrl: './courses.page.html',
   styleUrl: './courses.page.scss',
 })

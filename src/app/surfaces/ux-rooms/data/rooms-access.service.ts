@@ -4,7 +4,7 @@ import { catchError, of, tap } from 'rxjs';
 import { IdentityApi } from '../../../shell/identity-api';
 
 /**
- * Papéis de quem está vendo a superfície de salas.
+ * Papéis de quem está vendo a tela de salas.
  *
  * Existe aqui, e não no shell, porque o shell é do Prof. Arruda: `spec-frontend/contribution.md`
  * pede alinhamento para mexer nele, e esta é uma necessidade só da UX-ROOMS. O que se consome do
@@ -36,7 +36,7 @@ export class RoomsAccess {
   }
 
   /**
-   * Identidade indisponível não quebra a superfície: sem papéis conhecidos, a tela fica em modo
+   * Identidade indisponível não quebra a tela: sem papéis conhecidos, a tela fica em modo
    * leitura. É o fallback seguro — melhor esconder um botão de quem podia usá-lo do que oferecer
    * escrita a quem vai tomar 403.
    */

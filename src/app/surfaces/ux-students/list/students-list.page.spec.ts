@@ -116,13 +116,13 @@ describe('StudentsListPage', () => {
 
   it('hides write actions for read-only roles', async () => {
     const el = (await render({ papeis: ['student'] })).nativeElement as HTMLElement;
-    expect(el.querySelector('.students-list__fab')).toBeNull();
+    expect(el.querySelector('.app-fab')).toBeNull();
     expect(el.textContent).not.toContain('Editar');
   });
 
   it('offers Novo aluno and row edit for administrator/coordinator', async () => {
     const el = (await render({ papeis: ['coordinator'] })).nativeElement as HTMLElement;
-    expect(el.querySelector('.students-list__fab')?.textContent).toContain('Novo aluno');
+    expect(el.querySelector('.app-fab')?.textContent).toContain('Novo');
     expect(el.textContent).toContain('Editar');
   });
 

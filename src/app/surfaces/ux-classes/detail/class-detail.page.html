@@ -1,4 +1,4 @@
-<section class="class-detail" aria-labelledby="class-detail-heading">
+<section class="class-detail app-fab-host" aria-labelledby="class-detail-heading">
   @if (isCompact()) {
     <a class="class-detail__back" routerLink="/turmas">
       ← Voltar para Turmas
@@ -42,6 +42,13 @@
       </div>
     </header>
 
+    @if (notice()) {
+      <p role="status">{{ notice() }}</p>
+    }
+    @if (actionError(); as err) {
+      <app-alert-banner [kind]="err.kind" [message]="err.message" />
+    }
+
     <div class="class-detail__tabs-wrap">
       <mat-tab-group
         class="class-detail__tabs"
@@ -70,11 +77,30 @@
           <section class="class-detail__handoff" aria-label="Reservas do período">
             <h2 class="class-detail__handoff-title">Reservas do período</h2>
             <p class="class-detail__handoff-text">
-              Superfície <strong>UX-LESSON-RESERVATIONS</strong> (Grupo 03 — Epic 3): grade faixa × dia e nova reserva vinculada às aulas da turma {{ classCode() }}.
+              Tela <strong>UX-LESSON-RESERVATIONS</strong> (Grupo 03 — Epic 3): grade faixa × dia e nova reserva vinculada às aulas da turma {{ classCode() }}.
             </p>
           </section>
         </mat-tab>
       </mat-tab-group>
     </div>
+
+    @if (canManage()) {
+      <button
+        mat-fab
+        extended
+        color="primary"
+        type="button"
+        class="app-fab"
+        aria-label="Nova aula ou nova reserva"
+        [matMenuTriggerFor]="createMenu"
+      >
+        <mat-icon fontSet="material-symbols-outlined" aria-hidden="true">add</mat-icon>
+        Nova
+      </button>
+      <mat-menu #createMenu="matMenu">
+        <button mat-menu-item type="button" (click)="onCreateLesson()">Aula</button>
+        <button mat-menu-item type="button" (click)="onCreateReservation()">Reserva</button>
+      </mat-menu>
+    }
   }
 </section>

@@ -155,11 +155,6 @@
           Tentar novamente
         </button>
       } @else {
-        @if (access.canWrite()) {
-          <button mat-flat-button class="add-feature" [disabled]="busy()" (click)="editFeature()">
-            Adicionar recurso
-          </button>
-        }
         @if (features().length) {
           <ul class="features" aria-label="Recursos de acessibilidade">
             @for (feature of features(); track feature.id) {
@@ -211,6 +206,21 @@
       }
     </section>
   </div>
+  @if (access.canWrite()) {
+    <button
+      mat-fab
+      extended
+      color="primary"
+      type="button"
+      class="app-fab"
+      aria-label="Novo recurso"
+      [disabled]="busy()"
+      (click)="editFeature()"
+    >
+      <mat-icon fontSet="material-symbols-outlined" aria-hidden="true">add</mat-icon>
+      Novo
+    </button>
+  }
 } @else {
   <app-skeleton-block [lines]="3" label="Carregando sala…" />
 }

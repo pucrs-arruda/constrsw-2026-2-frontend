@@ -24,7 +24,7 @@ test.describe('Shell + placeholders', () => {
         page.getByRole('heading', { name: item.label }),
       ).toBeVisible();
       await expect(
-        page.getByText('Superfície em construção', { exact: false }),
+        page.getByText('Tela em construção', { exact: false }),
       ).toBeVisible();
     });
   }

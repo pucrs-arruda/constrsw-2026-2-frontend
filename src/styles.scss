@@ -87,7 +87,25 @@ app-root {
   max-width: min(560px, calc(100vw - 2rem));
 }
 
-/* Figma "Contexto · <superfície>" chip above page titles (frames 04–25). */
+/* FAB de criação, no mesmo lugar e tamanho do de Funcionários. */
+.app-fab-host {
+  padding-bottom: 5.5rem;
+}
+
+.app-fab {
+  position: fixed;
+  inset-inline-end: 1rem;
+  inset-block-end: 1rem;
+  z-index: 4;
+  min-width: 56px;
+  min-height: 56px;
+}
+
+.app-fab--raised {
+  inset-block-end: 5.5rem;
+}
+
+/* Figma "Contexto · <tela>" chip above page titles (frames 04–25). */
 .app-page-context {
   display: inline-flex;
   align-items: center;

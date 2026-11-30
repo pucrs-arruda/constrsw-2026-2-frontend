@@ -18,3 +18,9 @@ export const NAV_ITEMS: readonly NavItem[] = [
   { path: '/plano-roster', label: 'Plano + roster', icon: 'assignment_ind' },
   { path: '/minhas-aulas', label: 'Minhas aulas', icon: 'auto_stories' },
 ] as const;
+
+export const STATUS_NAV_ITEM: NavItem = {
+  path: '/status',
+  label: 'Status',
+  icon: 'monitor_heart',
+};

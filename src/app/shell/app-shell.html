@@ -11,18 +11,14 @@
       [disabled]="isExpanded()"
       (click)="toggleSheet()"
     >
-      <mat-icon fontSet="material-symbols-outlined" aria-hidden="true"
-        >menu</mat-icon
-      >
+      <img
+        class="app-shell__mark"
+        src="/brand/pucrs-brasao.png"
+        width="40"
+        height="50"
+        alt=""
+      />
     </button>
-
-    <img
-      class="app-shell__mark"
-      src="/brand/pucrs-brasao.png"
-      width="40"
-      height="50"
-      alt="Brasão PUCRS"
-    />
 
     <div class="app-shell__titles">
       <span class="app-shell__name">Closed CRAS</span>
@@ -62,28 +58,50 @@
       (openedChange)="onSidenavOpenedChange($event)"
       (closed)="onSidenavClosed()"
     >
-      <nav aria-label="Navegação principal">
-        <mat-nav-list>
-          @for (item of navItems; track item.path) {
+      <div class="app-shell__nav">
+        <nav class="app-shell__nav-main" aria-label="Navegação principal">
+          <mat-nav-list>
+            @for (item of navItems; track item.path) {
+              <a
+                mat-list-item
+                class="app-shell__nav-item"
+                [routerLink]="item.path"
+                routerLinkActive="app-shell__nav-item--active"
+                [routerLinkActiveOptions]="{ exact: false }"
+                (click)="onNavItemClick()"
+              >
+                <mat-icon
+                  matListItemIcon
+                  fontSet="material-symbols-outlined"
+                  aria-hidden="true"
+                  >{{ item.icon }}</mat-icon
+                >
+                <span matListItemTitle>{{ item.label }}</span>
+              </a>
+            }
+          </mat-nav-list>
+        </nav>
+        <nav class="app-shell__nav-status" aria-label="Status da solução">
+          <mat-nav-list>
             <a
               mat-list-item
               class="app-shell__nav-item"
-              [routerLink]="item.path"
+              [routerLink]="statusNavItem.path"
               routerLinkActive="app-shell__nav-item--active"
-              [routerLinkActiveOptions]="{ exact: false }"
+              [routerLinkActiveOptions]="{ exact: true }"
               (click)="onNavItemClick()"
             >
               <mat-icon
                 matListItemIcon
                 fontSet="material-symbols-outlined"
                 aria-hidden="true"
-                >{{ item.icon }}</mat-icon
+                >{{ statusNavItem.icon }}</mat-icon
               >
-              <span matListItemTitle>{{ item.label }}</span>
+              <span matListItemTitle>{{ statusNavItem.label }}</span>
             </a>
-          }
-        </mat-nav-list>
-      </nav>
+          </mat-nav-list>
+        </nav>
+      </div>
     </mat-sidenav>
 
     <mat-sidenav-content class="app-shell__content">
