@@ -18,5 +18,12 @@ export const E2E_KEYCLOAK_ADMIN_PASSWORD =
 export const E2E_USERNAME = process.env.E2E_USERNAME ?? 'admin@pucrs.br';
 export const E2E_PASSWORD = process.env.E2E_PASSWORD ?? 'a12345678';
 
+/**
+ * Lab user with read-only roles (no write CTAs in UX-RESOURCES). Not `student`:
+ * reservations refuses it (403) and the BFF turns that into 503 for the whole list.
+ */
+export const E2E_READER_USERNAME =
+  process.env.E2E_READER_USERNAME ?? 'professor@pucrs.br';
+
 /** Prefixo estável para achar/apagar massa do E2E com segurança. */
 export const E2E_PREFIX = 'E2E-';
