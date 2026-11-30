@@ -1,0 +1,111 @@
+<header class="page-header">
+  <nav aria-label="Localização">
+    <a mat-button class="back-desktop" routerLink="/professores">Professores</a>
+    <a mat-button class="back-compact" routerLink="/professores">← Voltar</a>
+  </nav>
+  <h1>{{ professor()?.employeeName || 'Professor' }}</h1>
+</header>
+
+@if (professorError(); as error) {
+  <app-alert-banner [kind]="error.kind" [message]="error.message" />
+  <button mat-stroked-button class="retry" (click)="retryProfessor()">Tentar novamente</button>
+} @else if (professor(); as item) {
+  <div class="detail-grid">
+    <section class="panel" aria-labelledby="professor-data">
+      <div class="panel-heading">
+        <h2 id="professor-data">Dados do professor</h2>
+        @if (access.canWrite()) {
+          <button mat-stroked-button (click)="editProfessor(item)">Editar professor</button>
+        }
+      </div>
+      <dl>
+        <div>
+          <dt>Funcionário</dt>
+          <dd>{{ item.employeeName }}</dd>
+        </div>
+        <div>
+          <dt>Situação</dt>
+          <dd>{{ item.active ? 'Ativo' : 'Inativo' }}</dd>
+        </div>
+        <div>
+          <dt>Início do vínculo</dt>
+          <dd>{{ item.startDate | date: 'dd/MM/yyyy' : 'UTC' }}</dd>
+        </div>
+        <div>
+          <dt>Tipo de vínculo</dt>
+          <dd>{{ appointmentLabels[item.appointment] }}</dd>
+        </div>
+      </dl>
+    </section>
+
+    <section class="panel" aria-labelledby="degree-title">
+      <div class="panel-heading">
+        <h2 id="degree-title">Graus acadêmicos</h2>
+        @if (access.canWrite()) {
+          <button mat-flat-button [disabled]="deleting()" (click)="editDegree(item._id)">
+            Adicionar grau
+          </button>
+        }
+      </div>
+      @if (actionError(); as error) {
+        <app-alert-banner [kind]="error.kind" [message]="error.message" />
+      }
+      @if (degreeError(); as error) {
+        <app-alert-banner [kind]="error.kind" [message]="error.message" />
+        <button mat-stroked-button class="retry" (click)="retryDegrees()">Tentar novamente</button>
+      } @else if (degrees(); as items) {
+        <ul class="item-list">
+          @for (degree of items; track degree._id) {
+            <li>
+              <h3>{{ degreeLevelLabel(degree.level) }} em {{ degree.field }}</h3>
+              <p>{{ degree.institution }} · {{ degree.year }}</p>
+              @if (access.canWrite()) {
+                <div class="actions">
+                  <button
+                    mat-button
+                    [disabled]="deleting()"
+                    [attr.aria-label]="'Editar grau: ' + degree.field"
+                    (click)="editDegree(item._id, degree)"
+                  >
+                    Editar
+                  </button>
+                  <button
+                    mat-button
+                    class="destructive"
+                    [disabled]="deleting()"
+                    [attr.aria-label]="'Excluir grau: ' + degree.field"
+                    (click)="removeDegree(item._id, degree)"
+                  >
+                    Excluir
+                  </button>
+                </div>
+              }
+            </li>
+          } @empty {
+            <li><app-empty-state title="Nenhum grau acadêmico cadastrado." /></li>
+          }
+        </ul>
+      } @else {
+        <app-skeleton-block [lines]="2" label="Carregando graus acadêmicos…" />
+      }
+    </section>
+
+    <section class="panel classes" aria-labelledby="professor-classes">
+      <h2 id="professor-classes">Turmas do semestre em curso</h2>
+      <ul class="item-list">
+        @for (classItem of item.classes; track classItem.id) {
+          <li>
+            {{ classItem.code || classItem.id }}
+            @if (classItem.year && classItem.semester) {
+              · {{ classItem.year }}/{{ classItem.semester }}
+            }
+          </li>
+        } @empty {
+          <li><app-empty-state title="Nenhuma turma no semestre em curso." /></li>
+        }
+      </ul>
+    </section>
+  </div>
+} @else {
+  <app-skeleton-block [lines]="3" label="Carregando professor…" />
+}

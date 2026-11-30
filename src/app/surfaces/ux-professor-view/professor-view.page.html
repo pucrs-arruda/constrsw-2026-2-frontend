@@ -1,0 +1,67 @@
+<header class="page-header">
+  <h1>Plano + roster</h1>
+  <p>Semestre {{ period().year }}/{{ period().semester }}</p>
+</header>
+
+@if (classesError(); as error) {
+  <app-alert-banner [kind]="error.kind" [message]="error.message" />
+  <button mat-stroked-button class="retry" (click)="retryClasses()">Tentar novamente</button>
+} @else if (unassigned()) {
+  <app-empty-state title="Sua conta não está vinculada a um professor." />
+} @else if (classes(); as items) {
+  @if (items.length) {
+    <mat-form-field appearance="outline" class="class-picker">
+      <mat-label>Turma</mat-label>
+      <mat-select [value]="selected()?.id" (selectionChange)="selectClass($event.value)">
+        @for (item of items; track item.id) {
+          <mat-option [value]="item.id">{{ classLabel(item) }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+
+    @if (dataError(); as error) {
+      <app-alert-banner [kind]="error.kind" [message]="error.message" />
+      <button mat-stroked-button class="retry" (click)="retryClassView()">Tentar novamente</button>
+    } @else if (data(); as view) {
+      <div class="view-grid">
+        <section class="panel" aria-labelledby="plan-title">
+          <h2 id="plan-title">Plano de ensino</h2>
+          <p class="caption">{{ view.course.name }} · {{ view.course.code }}</p>
+          @if (view.course.syllabus; as syllabus) {
+            <p>{{ syllabus }}</p>
+          }
+          @if (view.syllabus.length) {
+            <ol>
+              @for (item of view.syllabus; track item.id) {
+                <li>
+                  <p class="caption">{{ syllabusKindLabels[item.kind] }}</p>
+                  <p>{{ item.statement }}</p>
+                </li>
+              }
+            </ol>
+          } @else {
+            <app-empty-state title="Nenhum item de plano cadastrado." />
+          }
+        </section>
+        <section class="panel" aria-labelledby="roster-title">
+          <h2 id="roster-title">Alunos da turma</h2>
+          @if (view.students.length) {
+            <ul>
+              @for (student of view.students; track student.id) {
+                <li>{{ student.name }}</li>
+              }
+            </ul>
+          } @else {
+            <app-empty-state title="Nenhum aluno matriculado nesta turma." />
+          }
+        </section>
+      </div>
+    } @else {
+      <app-skeleton-block [lines]="3" label="Carregando plano e lista de alunos…" />
+    }
+  } @else {
+    <app-empty-state title="Você não tem turmas no semestre em curso." />
+  }
+} @else {
+  <app-skeleton-block [lines]="3" label="Carregando turmas…" />
+}

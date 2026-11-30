@@ -50,8 +50,8 @@ export const routes: Routes = [
       },
       {
         path: 'professores',
-        component: SurfacePlaceholder,
-        data: { title: 'Professores' },
+        loadChildren: () =>
+          import('./surfaces/ux-professors/ux-professors.routes').then((m) => m.PROFESSORS_ROUTES),
       },
       {
         // UX-STUDENTS (Grupo 04).
@@ -88,8 +88,10 @@ export const routes: Routes = [
       },
       {
         path: 'plano-roster',
-        component: SurfacePlaceholder,
-        data: { title: 'Plano + roster' },
+        loadComponent: () =>
+          import('./surfaces/ux-professor-view/professor-view.page').then(
+            (m) => m.ProfessorViewPage,
+          ),
       },
       {
         // UX-STUDENT-READ (Grupo 04).
