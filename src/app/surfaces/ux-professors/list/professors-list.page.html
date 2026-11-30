@@ -7,7 +7,9 @@
       <input matInput type="search" [formControl]="search" />
     </mat-form-field>
     @if (access.canWrite()) {
-      <button mat-flat-button type="button" (click)="openForm()">Novo professor</button>
+      <button mat-flat-button type="button" [disabled]="loading()" (click)="openForm()">
+        Novo professor
+      </button>
     }
   </div>
 
