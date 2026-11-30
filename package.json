@@ -9,7 +9,9 @@
     "test": "ng test",
     "e2e": "playwright test",
     "e2e:ui": "playwright test --ui",
-    "e2e:report": "playwright show-report e2e-report"
+    "e2e:report": "playwright show-report e2e-report",
+    "e2e:evidencia": "playwright test --config playwright.evidencia.config.ts",
+    "e2e:evidencia:ver": "playwright show-report e2e-evidencia/relatorio"
   },
   "private": true,
   "packageManager": "npm@11.14.1",

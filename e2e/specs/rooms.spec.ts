@@ -11,6 +11,7 @@ import {
   seedRoomBody,
   type RoomRead,
 } from '../helpers/rooms-api';
+import { evidencia } from '../helpers/evidencia';
 import { dialogRoot, loginViaUi } from '../helpers/ui';
 
 /**
@@ -49,6 +50,7 @@ test.describe('UX-ROOMS', () => {
     await expect(page.getByRole('heading', { name: 'Salas de Aula' })).toBeVisible();
 
     await expect(page.getByRole('cell', { name: seeded.code, exact: true })).toBeVisible();
+    await evidencia(page, 'Lista de salas aberta pelo menu, com a sala do teste');
   });
 
   test('a coluna de turmas mostra a composição T3 da BFF', async ({ page }) => {
@@ -58,6 +60,7 @@ test.describe('UX-ROOMS', () => {
 
     // A turma semeada é do semestre em curso: a composição tem de contá-la.
     await expect(row.getByRole('cell', { name: '1', exact: true })).toBeVisible();
+    await evidencia(page, 'Coluna Turmas semestre contando a turma vinda da composição T3');
   });
 
   test('o detalhe traz a turma do semestre e o recurso de acessibilidade', async ({ page }) => {
@@ -79,6 +82,7 @@ test.describe('UX-ROOMS', () => {
 
     await expect(page.getByRole('heading', { name: 'Recursos de acessibilidade' })).toBeVisible();
     await expect(page.getByText('RAMPA', { exact: true })).toBeVisible();
+    await evidencia(page, 'Detalhe com a turma do semestre e o recurso de acessibilidade');
   });
 
   test('cria uma sala pelo formulário e ela aparece na lista', async ({ page }) => {
@@ -88,6 +92,7 @@ test.describe('UX-ROOMS', () => {
 
     const dialog = dialogRoot(page);
     await expect(dialog.getByRole('heading', { name: 'Nova sala' })).toBeVisible();
+    await evidencia(page, 'Formulário de nova sala aberto');
     // Os rótulos se repetem no painel de filtros da lista; preencher dentro do diálogo.
     await dialog.getByRole('textbox', { name: 'Código' }).fill(code);
     await dialog.getByRole('textbox', { name: 'Nome' }).fill(`${E2E_PREFIX}Sala criada pelo E2E`);
@@ -97,6 +102,7 @@ test.describe('UX-ROOMS', () => {
 
     await expect(dialog).toBeHidden();
     await expect(page.getByRole('cell', { name: code, exact: true })).toBeVisible();
+    await evidencia(page, 'Sala criada pelo formulário já na lista');
   });
 
   test('excluir pede confirmação e a sala some da lista', async ({ page }) => {
@@ -110,10 +116,12 @@ test.describe('UX-ROOMS', () => {
 
     const dialog = dialogRoot(page);
     await expect(dialog.getByRole('heading', { name: /Excluir sala/ })).toBeVisible();
+    await evidencia(page, 'Confirmação antes de excluir');
     await dialog.getByRole('button', { name: 'Excluir sala' }).click();
 
     // Exclusão lógica: a sala some das consultas, e é isso que a tela deve refletir.
     await expect(page.getByRole('cell', { name: code, exact: true })).toBeHidden();
+    await evidencia(page, 'Sala excluída logicamente sumiu da lista');
   });
 
   test('o filtro por código encontra a sala e o estado vai para a URL', async ({ page }) => {
@@ -122,6 +130,7 @@ test.describe('UX-ROOMS', () => {
 
     await expect(page.getByRole('cell', { name: seeded.code, exact: true })).toBeVisible();
     await expect(page).toHaveURL(/[?&]q=/);
+    await evidencia(page, 'Filtro aplicado e refletido na URL');
   });
 
   test('o layout compacto mostra o caminho de volta para a lista', async ({ page }) => {
@@ -130,5 +139,6 @@ test.describe('UX-ROOMS', () => {
 
     await expect(page.getByRole('heading', { name: `Sala ${seeded.code}` })).toBeVisible();
     await expect(page.getByRole('link', { name: /Voltar para Salas de Aula/ })).toBeVisible();
+    await evidencia(page, 'Detalhe em 360px com o caminho de volta');
   });
 });
