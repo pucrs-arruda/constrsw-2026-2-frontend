@@ -6,6 +6,7 @@ import { provideAnimationsAsync } from '@angular/platform-browser/animations/asy
 import { Router, provideRouter } from '@angular/router';
 import { BehaviorSubject, Observable, map, of, throwError } from 'rxjs';
 import { BffRequestError } from '../../../shared/http';
+import { IdentityApi, type IdentityMe } from '../../../shell/identity-api';
 import { ClassesApiService } from '../data/classes-api.service';
 import { ClassItem, ClassesLookups } from '../data/classes.models';
 import { ClassesListPage } from './classes-list.page';
@@ -56,6 +57,7 @@ const SAMPLE_LOOKUPS: ClassesLookups = {
 describe('ClassesListPage (Story 1.1)', () => {
   let compact$: BehaviorSubject<boolean>;
   let fullColumns$: BehaviorSubject<boolean>;
+  let identityMe$: BehaviorSubject<IdentityMe>;
   let apiStub: {
     listClasses: () => Observable<ClassItem[]>;
     loadLookups: () => Observable<ClassesLookups>;
@@ -65,6 +67,11 @@ describe('ClassesListPage (Story 1.1)', () => {
   beforeEach(async () => {
     compact$ = new BehaviorSubject(false);
     fullColumns$ = new BehaviorSubject(true);
+    identityMe$ = new BehaviorSubject<IdentityMe>({
+      sub: 'u-1',
+      email: 'admin@pucrs.br',
+      papeis: ['administrator'],
+    });
 
     const bpObserver = {
       isMatched: (q: string) =>
@@ -100,6 +107,7 @@ describe('ClassesListPage (Story 1.1)', () => {
         provideRouter([]),
         { provide: BreakpointObserver, useValue: bpObserver },
         { provide: ClassesApiService, useValue: apiStub },
+        { provide: IdentityApi, useValue: { me: () => identityMe$.asObservable() } },
       ],
     }).compileComponents();
   });
@@ -188,5 +196,25 @@ describe('ClassesListPage (Story 1.1)', () => {
     fixture.detectChanges();
     expect(deletedId).toBe('cls-1');
     expect(fixture.componentInstance.classes()).toHaveLength(0);
+  });
+
+  it('hides Nova turma, Editar, and Excluir for student role', () => {
+    identityMe$.next({
+      sub: 'u-stu',
+      email: 'student@pucrs.br',
+      papeis: ['student'],
+    });
+
+    const fixture = TestBed.createComponent(ClassesListPage);
+    fixture.detectChanges();
+
+    const el = fixture.nativeElement as HTMLElement;
+    const buttons = Array.from(el.querySelectorAll('button')).map((b) =>
+      b.textContent?.trim(),
+    );
+    expect(buttons).toContain('Abrir');
+    expect(buttons).not.toContain('Nova turma');
+    expect(buttons).not.toContain('Editar');
+    expect(buttons).not.toContain('Excluir');
   });
 });

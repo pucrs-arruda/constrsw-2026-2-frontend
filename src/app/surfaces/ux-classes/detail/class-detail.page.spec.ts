@@ -8,6 +8,7 @@ import {
   provideRouter,
 } from '@angular/router';
 import { BehaviorSubject, Observable, map, of } from 'rxjs';
+import { IdentityApi, type IdentityMe } from '../../../shell/identity-api';
 import { ClassesApiService } from '../data/classes-api.service';
 import {
   ClassItem,
@@ -77,10 +78,16 @@ const SAMPLE_LOOKUPS: ClassesLookups = {
 
 describe('ClassDetailPage & ClassEnrollmentsTab (Stories 1.3 & 1.4)', () => {
   let compact$: BehaviorSubject<boolean>;
+  let identityMe$: BehaviorSubject<IdentityMe>;
   let patchedPayload: ClassPatchPayload | null;
 
   beforeEach(async () => {
     compact$ = new BehaviorSubject(false);
+    identityMe$ = new BehaviorSubject<IdentityMe>({
+      sub: 'u-1',
+      email: 'admin@pucrs.br',
+      papeis: ['administrator'],
+    });
     patchedPayload = null;
 
     const bpObserver = {
@@ -116,6 +123,7 @@ describe('ClassDetailPage & ClassEnrollmentsTab (Stories 1.3 & 1.4)', () => {
         provideRouter([]),
         { provide: BreakpointObserver, useValue: bpObserver },
         { provide: ClassesApiService, useValue: apiStub },
+        { provide: IdentityApi, useValue: { me: () => identityMe$.asObservable() } },
         {
           provide: ActivatedRoute,
           useValue: {
@@ -208,5 +216,44 @@ describe('ClassDetailPage & ClassEnrollmentsTab (Stories 1.3 & 1.4)', () => {
 
     expect(confirmOpened).toBe(true);
     expect(patchedPayload).toEqual({ studentIds: [] });
+  });
+
+  it('hides Associar aluno existente, Desassociar, and classmates roster (LGPD) for student role', () => {
+    identityMe$.next({
+      sub: 'u-stu',
+      email: 'student@pucrs.br',
+      papeis: ['student'],
+    });
+
+    const fixture = TestBed.createComponent(ClassDetailPage);
+    fixture.detectChanges();
+
+    const el = fixture.nativeElement as HTMLElement;
+    const buttons = Array.from(el.querySelectorAll('button')).map((b) =>
+      b.textContent?.trim(),
+    );
+    expect(buttons).not.toContain('Associar aluno existente');
+    expect(buttons).not.toContain('Desassociar');
+    expect(el.textContent).toContain('Lista de colegas protegida pela LGPD.');
+    expect(el.textContent).not.toContain('Caio Mendes');
+  });
+
+  it('allows professor role to read roster without management actions', () => {
+    identityMe$.next({
+      sub: 'u-prof',
+      email: 'prof@pucrs.br',
+      papeis: ['professor'],
+    });
+
+    const fixture = TestBed.createComponent(ClassDetailPage);
+    fixture.detectChanges();
+
+    const el = fixture.nativeElement as HTMLElement;
+    const buttons = Array.from(el.querySelectorAll('button')).map((b) =>
+      b.textContent?.trim(),
+    );
+    expect(buttons).not.toContain('Associar aluno existente');
+    expect(buttons).not.toContain('Desassociar');
+    expect(el.textContent).toContain('Caio Mendes');
   });
 });

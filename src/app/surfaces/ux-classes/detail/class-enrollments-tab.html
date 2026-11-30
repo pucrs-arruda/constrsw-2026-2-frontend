@@ -1,15 +1,25 @@
 <div class="enrollments">
-  <div class="enrollments__top">
-    <button
-      type="button"
-      mat-flat-button
-      class="enrollments__cta"
-      [disabled]="isClosed() || saving()"
-      (click)="togglePicker()"
-    >
-      Associar aluno existente
-    </button>
-  </div>
+  @if (!identityReady()) {
+    <app-skeleton-block [lines]="3" label="Carregando permissões da turma…" />
+  } @else if (!canViewRoster()) {
+    <app-empty-state
+      title="Lista de colegas protegida pela LGPD."
+      message="Por privacidade (NFR-LGPD-2), apenas a coordenação e o docente da turma podem visualizar os dados dos alunos matriculados."
+    />
+  } @else {
+  @if (canManage()) {
+    <div class="enrollments__top">
+      <button
+        type="button"
+        mat-flat-button
+        class="enrollments__cta"
+        [disabled]="isClosed() || saving()"
+        (click)="togglePicker()"
+      >
+        Associar aluno existente
+      </button>
+    </div>
+  }
 
   @if (isClosed()) {
     <p class="enrollments__closed-note" role="status">
@@ -21,7 +31,7 @@
     <app-alert-banner [kind]="err.kind" [message]="err.message" />
   }
 
-  @if (pickerOpen()) {
+  @if (canManage() && pickerOpen()) {
     <section
       class="enrollments__picker"
       aria-labelledby="picker-heading"
@@ -118,7 +128,7 @@
             >
               Abrir
             </button>
-            @if (!isClosed()) {
+            @if (canManage() && !isClosed()) {
               <button
                 type="button"
                 mat-menu-item
@@ -163,7 +173,7 @@
               >
                 Abrir
               </button>
-              @if (!isClosed()) {
+              @if (canManage() && !isClosed()) {
                 <button
                   type="button"
                   mat-button
@@ -182,5 +192,6 @@
         <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
       </table>
     </div>
+  }
   }
 </div>

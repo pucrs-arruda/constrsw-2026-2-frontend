@@ -53,6 +53,9 @@
         <mat-tab label="Alunos matriculados">
           <app-class-enrollments-tab
             [classItem]="item"
+            [canManage]="canManage()"
+            [canViewRoster]="canViewRoster()"
+            [identityReady]="identityLoaded()"
             (classUpdated)="onClassUpdated($event)"
           />
         </mat-tab>

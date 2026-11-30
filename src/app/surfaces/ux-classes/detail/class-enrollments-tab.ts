@@ -1,8 +1,8 @@
 import { BreakpointObserver } from '@angular/cdk/layout';
 import {
   Component,
-  OnInit,
   computed,
+  effect,
   inject,
   input,
   output,
@@ -54,21 +54,26 @@ const COMPACT_QUERY = '(max-width: 599.98px)';
   templateUrl: './class-enrollments-tab.html',
   styleUrl: './class-enrollments-tab.scss',
 })
-export class ClassEnrollmentsTab implements OnInit {
+export class ClassEnrollmentsTab {
   private readonly api = inject(ClassesApiService);
   private readonly dialog = inject(MatDialog);
   private readonly router = inject(Router);
   private readonly breakpoints = inject(BreakpointObserver);
 
   readonly classItem = input.required<ClassItem>();
+  readonly canManage = input(false);
+  readonly canViewRoster = input(true);
+  readonly identityReady = input(true);
   readonly classUpdated = output<ClassItem>();
+
+  private studentsLoaded = false;
 
   readonly isCompact = toSignal(
     this.breakpoints.observe(COMPACT_QUERY).pipe(map((r) => r.matches)),
     { initialValue: this.breakpoints.isMatched(COMPACT_QUERY) },
   );
 
-  readonly loadingStudents = signal(true);
+  readonly loadingStudents = signal(false);
   readonly studentsError = signal<UiErrorState | null>(null);
   readonly mutationError = signal<UiErrorState | null>(null);
   readonly saving = signal(false);
@@ -85,6 +90,9 @@ export class ClassEnrollmentsTab implements OnInit {
   );
 
   readonly enrolledRows = computed<EnrolledRow[]>(() => {
+    if (!this.canViewRoster()) {
+      return [];
+    }
     const ids = this.classItem().studentIds ?? [];
     const catalog = new Map(this.allStudents().map((s) => [s.id, s]));
 
@@ -106,8 +114,13 @@ export class ClassEnrollmentsTab implements OnInit {
     );
   });
 
-  ngOnInit(): void {
-    this.loadStudents();
+  constructor() {
+    effect(() => {
+      if (this.identityReady() && this.canViewRoster() && !this.studentsLoaded) {
+        this.studentsLoaded = true;
+        this.loadStudents();
+      }
+    });
   }
 
   loadStudents(): void {
@@ -141,7 +154,7 @@ export class ClassEnrollmentsTab implements OnInit {
   }
 
   associateStudent(student: StudentLookup): void {
-    if (this.saving() || this.isClosed()) {
+    if (!this.canManage() || this.saving() || this.isClosed()) {
       return;
     }
     this.mutationError.set(null);
@@ -169,7 +182,7 @@ export class ClassEnrollmentsTab implements OnInit {
   }
 
   onRemoveStudent(enrolled: EnrolledRow): void {
-    if (this.saving() || this.isClosed()) {
+    if (!this.canManage() || this.saving() || this.isClosed()) {
       return;
     }
     this.mutationError.set(null);

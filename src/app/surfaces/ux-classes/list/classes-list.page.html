@@ -19,14 +19,16 @@
       aria-label="Buscar turmas"
     />
 
-    <button
-      type="button"
-      mat-flat-button
-      class="classes-page__cta"
-      (click)="onCreate()"
-    >
-      Nova turma
-    </button>
+    @if (canManage()) {
+      <button
+        type="button"
+        mat-flat-button
+        class="classes-page__cta"
+        (click)="onCreate()"
+      >
+        Nova turma
+      </button>
+    }
   </div>
 
   @if (actionError(); as err) {
@@ -49,15 +51,17 @@
       title="Nenhuma turma cadastrada ainda."
       message="Abra uma nova turma para associar alunos, aulas e reservas do período."
     >
-      <button
-        emptyCta
-        type="button"
-        mat-flat-button
-        class="classes-page__empty-cta"
-        (click)="onCreate()"
-      >
-        Nova turma
-      </button>
+      @if (canManage()) {
+        <button
+          emptyCta
+          type="button"
+          mat-flat-button
+          class="classes-page__empty-cta"
+          (click)="onCreate()"
+        >
+          Nova turma
+        </button>
+      }
     </app-empty-state>
   } @else if (rows().length === 0) {
     <app-empty-state
@@ -79,6 +83,9 @@
       <app-responsive-data-table
         [columns]="columns"
         [rows]="rows()"
+        [showOpen]="true"
+        [showEdit]="canManage()"
+        [showDelete]="canManage()"
         (openRow)="onOpenRow($event)"
         (editRow)="onEditRow($event)"
         (deleteRow)="onDeleteRow($event)"

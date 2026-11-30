@@ -13,6 +13,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatDialog } from '@angular/material/dialog';
 import { Router } from '@angular/router';
 import { forkJoin } from 'rxjs';
+import { IdentityApi } from '../../../shell/identity-api';
 import {
   AlertBanner,
   DataTableColumn,
@@ -28,6 +29,7 @@ import {
   ClassItem,
   ClassesLookups,
   UiErrorState,
+  canManageClassesRoles,
   extractProblemUiError,
   formatCourseLabel,
   formatPeriod,
@@ -59,6 +61,7 @@ interface ClassTableRow extends DataTableRow {
 })
 export class ClassesListPage implements OnInit, AfterViewInit {
   private readonly api = inject(ClassesApiService);
+  private readonly identityApi = inject(IdentityApi);
   private readonly router = inject(Router);
   private readonly dialog = inject(MatDialog);
   private readonly breakpoints = inject(BreakpointObserver);
@@ -66,6 +69,7 @@ export class ClassesListPage implements OnInit, AfterViewInit {
   readonly headingEl = viewChild<ElementRef<HTMLHeadingElement>>('pageHeading');
 
   readonly loading = signal(true);
+  readonly canManage = signal(false);
   readonly error = signal<UiErrorState | null>(null);
   readonly actionError = signal<UiErrorState | null>(null);
   readonly classes = signal<ClassItem[]>([]);
@@ -118,7 +122,15 @@ export class ClassesListPage implements OnInit, AfterViewInit {
   });
 
   ngOnInit(): void {
+    this.loadPermissions();
     this.load();
+  }
+
+  private loadPermissions(): void {
+    this.identityApi.me().subscribe({
+      next: (me) => this.canManage.set(canManageClassesRoles(me.papeis)),
+      error: () => this.canManage.set(false),
+    });
   }
 
   ngAfterViewInit(): void {

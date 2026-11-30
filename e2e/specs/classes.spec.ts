@@ -13,7 +13,7 @@ import {
   type E2eStudentRead,
 } from '../helpers/classes-api';
 import { E2E_PREFIX } from '../helpers/env';
-import { dialogRoot, loginViaUi, openNav } from '../helpers/ui';
+import { dialogRoot, loginViaUi, logoutViaUi, openNav } from '../helpers/ui';
 
 /**
  * Jornada E2E da UX-CLASSES + UX-CLASS-ENROLLMENTS (Grupo 01 — Épico 1)
@@ -26,24 +26,33 @@ test.describe('UX-CLASSES (Grupo 01)', () => {
   let token: string;
   let courseId: string;
   let seeded: ClassRead;
+  let enrolledStudent: E2eStudentRead | null = null;
   let extraStudent: E2eStudentRead | null = null;
 
   test.beforeAll(async () => {
     token = (await loginOauth()).access_token;
+    const studentToken = (await loginOauth('student@pucrs.br', 'a12345678'))
+      .access_token;
+    const studentPayload = JSON.parse(
+      Buffer.from(studentToken.split('.')[1] ?? '', 'base64url').toString('utf8'),
+    ) as { sub?: string; studentId?: string };
+    const studentSub = studentPayload.studentId ?? studentPayload.sub;
+
     await purgeE2eClasses(token);
     await purgeE2eStudents(token);
 
     courseId = await resolveCourseId(token);
-    const enrolledStudent = await tryCreateE2eStudent(token, `M1${runId}`);
+    enrolledStudent = await tryCreateE2eStudent(token, `M1${runId}`);
     extraStudent = await tryCreateE2eStudent(token, `M2${runId}`);
+
+    const initialRoster = [
+      ...(enrolledStudent ? [enrolledStudent.id] : []),
+      ...(studentSub ? [studentSub] : []),
+    ];
 
     seeded = await createClass(
       token,
-      seedClassBody(
-        `CLS-${runId}`,
-        courseId,
-        enrolledStudent ? [enrolledStudent.id] : [],
-      ),
+      seedClassBody(`CLS-${runId}`, courseId, initialRoster),
     );
   });
 
@@ -194,5 +203,42 @@ test.describe('UX-CLASSES (Grupo 01)', () => {
     await expect(
       page.getByRole('cell', { name: `${E2E_PREFIX}DEL-${runId}`, exact: true }),
     ).toBeHidden();
+  });
+
+  test('RBAC: perfil student vê turmas em modo somente leitura (sem Nova turma, Editar, Excluir ou Desassociar)', async ({
+    page,
+  }) => {
+    await logoutViaUi(page);
+    await loginViaUi(page, 'student@pucrs.br', 'a12345678');
+
+    await openNav(page, 'Turmas');
+    await expect(
+      page.getByRole('cell', { name: seeded.code, exact: true }),
+    ).toBeVisible();
+
+    await expect(
+      page.getByRole('button', { name: 'Nova turma' }),
+    ).toHaveCount(0);
+    const row = page.getByRole('row').filter({ hasText: seeded.code });
+    await expect(row.getByRole('button', { name: 'Abrir' })).toBeVisible();
+    await expect(row.getByRole('button', { name: 'Editar' })).toHaveCount(0);
+    await expect(row.getByRole('button', { name: 'Excluir' })).toHaveCount(0);
+
+    await row.getByRole('button', { name: 'Abrir' }).click();
+    await expect(
+      page.getByRole('heading', { name: new RegExp(`Turma ${seeded.code}`) }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole('button', { name: 'Associar aluno existente' }),
+    ).toHaveCount(0);
+    await expect(
+      page.getByRole('button', { name: 'Desassociar' }),
+    ).toHaveCount(0);
+    await expect(
+      page.getByText('Lista de colegas protegida pela LGPD.'),
+    ).toBeVisible();
+    if (enrolledStudent) {
+      await expect(page.getByText(enrolledStudent.name)).toHaveCount(0);
+    }
   });
 });

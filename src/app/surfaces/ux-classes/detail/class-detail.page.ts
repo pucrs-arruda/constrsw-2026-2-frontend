@@ -15,11 +15,14 @@ import { MatTabsModule } from '@angular/material/tabs';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { forkJoin, map } from 'rxjs';
 import { AlertBanner, SkeletonBlock } from '../../../shared/ui';
+import { IdentityApi } from '../../../shell/identity-api';
 import { ClassesApiService } from '../data/classes-api.service';
 import {
   ClassItem,
   ClassesLookups,
   UiErrorState,
+  canManageClassesRoles,
+  canViewClassRosterRoles,
   extractProblemUiError,
   formatClassStatus,
   formatCourseLabel,
@@ -51,6 +54,7 @@ export class ClassDetailPage implements OnInit, AfterViewInit {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly api = inject(ClassesApiService);
+  private readonly identityApi = inject(IdentityApi);
   private readonly breakpoints = inject(BreakpointObserver);
 
   readonly headingEl =
@@ -62,6 +66,9 @@ export class ClassDetailPage implements OnInit, AfterViewInit {
   );
 
   readonly loading = signal(true);
+  readonly canManage = signal(false);
+  readonly canViewRoster = signal(false);
+  readonly identityLoaded = signal(false);
   readonly error = signal<UiErrorState | null>(null);
   readonly classItem = signal<ClassItem | null>(null);
   readonly lookups = signal<ClassesLookups>({
@@ -115,6 +122,19 @@ export class ClassDetailPage implements OnInit, AfterViewInit {
     ) as TabKey | null;
     const idx = initialTab ? TAB_KEYS.indexOf(initialTab) : 0;
     this.selectedTabIndex.set(idx >= 0 ? idx : 0);
+
+    this.identityApi.me().subscribe({
+      next: (me) => {
+        this.canManage.set(canManageClassesRoles(me.papeis));
+        this.canViewRoster.set(canViewClassRosterRoles(me.papeis));
+        this.identityLoaded.set(true);
+      },
+      error: () => {
+        this.canManage.set(false);
+        this.canViewRoster.set(false);
+        this.identityLoaded.set(true);
+      },
+    });
 
     this.load();
   }

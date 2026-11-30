@@ -93,6 +93,37 @@ export interface ClassesLookups {
   unavailable?: readonly LookupDomain[];
 }
 
+const CLASS_MANAGER_ROLES = new Set([
+  'coordenador',
+  'coordinator',
+  'administrator',
+  'admin',
+]);
+
+const CLASS_ROSTER_READER_ROLES = new Set([
+  'coordenador',
+  'coordinator',
+  'administrator',
+  'admin',
+  'professor',
+]);
+
+export function canManageClassesRoles(
+  roles: readonly string[] | null | undefined,
+): boolean {
+  return (roles ?? []).some((role) =>
+    CLASS_MANAGER_ROLES.has(role.trim().toLowerCase()),
+  );
+}
+
+export function canViewClassRosterRoles(
+  roles: readonly string[] | null | undefined,
+): boolean {
+  return (roles ?? []).some((role) =>
+    CLASS_ROSTER_READER_ROLES.has(role.trim().toLowerCase()),
+  );
+}
+
 export function professorIdOf(prof: ProfessorLookup): string {
   return prof._id ?? prof.id ?? prof.employeeId;
 }
