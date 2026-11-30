@@ -50,8 +50,8 @@ export const routes: Routes = [
       },
       {
         path: 'professores',
-        component: SurfacePlaceholder,
-        data: { title: 'Professores' },
+        loadChildren: () =>
+          import('./surfaces/ux-professors/ux-professors.routes').then((m) => m.PROFESSORS_ROUTES),
       },
       {
         path: 'alunos',

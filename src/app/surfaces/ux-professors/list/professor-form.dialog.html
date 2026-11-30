@@ -1,0 +1,76 @@
+<app-edit-dialog-layout
+  [dialogTitle]="editing ? 'Editar professor' : 'Novo professor'"
+  [closeDisabled]="saving()"
+>
+  <form id="professor-form" [formGroup]="form" (ngSubmit)="save()">
+    @if (loadingEmployees()) {
+      <p role="status">Carregando funcionários…</p>
+    }
+    @if (employeeError(); as failure) {
+      <app-alert-banner
+        [kind]="failure.bannerKind ?? 'refusal'"
+        [message]="
+          failure.kind === 'refusal'
+            ? 'Não foi possível carregar os funcionários.'
+            : failure.message
+        "
+      />
+      <button mat-stroked-button type="button" (click)="loadEmployees()">Tentar novamente</button>
+    }
+    @if (saveError(); as failure) {
+      <app-alert-banner [kind]="failure.bannerKind ?? 'refusal'" [message]="failure.message" />
+    }
+
+    <mat-form-field appearance="outline">
+      <mat-label>Funcionário</mat-label>
+      <mat-select formControlName="employeeId">
+        @for (employee of employees(); track employee.id) {
+          <mat-option [value]="employee.id">{{ employee.name }}</mat-option>
+        }
+      </mat-select>
+      <mat-error>Selecione um funcionário.</mat-error>
+    </mat-form-field>
+    @if (!loadingEmployees() && !employeeError() && !employees().length) {
+      <p>Nenhum funcionário ativo encontrado.</p>
+    }
+
+    <mat-form-field appearance="outline">
+      <mat-label>Data de início</mat-label>
+      <input matInput type="date" formControlName="startDate" />
+      <mat-error>Informe a data de início.</mat-error>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Vínculo</mat-label>
+      <mat-select formControlName="appointment">
+        @for (option of appointments; track option[0]) {
+          <mat-option [value]="option[0]">{{ option[1] }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+
+    <mat-checkbox formControlName="active">Professor ativo</mat-checkbox>
+  </form>
+
+  <ng-container editActions>
+    <button mat-button type="button" mat-dialog-close [disabled]="saving()">Cancelar</button>
+    @if (editing) {
+      <button
+        mat-stroked-button
+        type="button"
+        [disabled]="saving() || loadingEmployees() || !!employeeError()"
+        (click)="save(true)"
+      >
+        Salvar cadastro completo
+      </button>
+    }
+    <button
+      mat-flat-button
+      type="submit"
+      form="professor-form"
+      [disabled]="saving() || loadingEmployees() || !!employeeError()"
+    >
+      {{ saving() ? 'Salvando…' : editing ? 'Salvar alterações' : 'Criar professor' }}
+    </button>
+  </ng-container>
+</app-edit-dialog-layout>
