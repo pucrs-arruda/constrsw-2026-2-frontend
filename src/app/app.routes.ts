@@ -87,8 +87,10 @@ export const routes: Routes = [
       },
       {
         path: 'plano-roster',
-        component: SurfacePlaceholder,
-        data: { title: 'Plano + roster' },
+        loadComponent: () =>
+          import('./surfaces/ux-professor-view/professor-view.page').then(
+            (m) => m.ProfessorViewPage,
+          ),
       },
       {
         path: 'minhas-aulas',

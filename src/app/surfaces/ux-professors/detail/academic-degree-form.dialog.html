@@ -1,0 +1,39 @@
+<h2 mat-dialog-title>{{ data.degree ? 'Editar grau acadêmico' : 'Novo grau acadêmico' }}</h2>
+<form [formGroup]="form" (ngSubmit)="save()">
+  <mat-dialog-content>
+    @if (error(); as failure) {
+      <app-alert-banner [kind]="failure.kind" [message]="failure.message" />
+    }
+    <mat-form-field appearance="outline">
+      <mat-label>Nível</mat-label>
+      <input matInput formControlName="level" list="academic-degree-levels" required />
+      <datalist id="academic-degree-levels">
+        <option value="Bacharelado"></option>
+        <option value="Mestrado"></option>
+        <option value="Doutorado"></option>
+      </datalist>
+      <mat-error>Informe o nível.</mat-error>
+    </mat-form-field>
+    <mat-form-field appearance="outline">
+      <mat-label>Área</mat-label>
+      <input matInput formControlName="field" required />
+      <mat-error>Informe a área.</mat-error>
+    </mat-form-field>
+    <mat-form-field appearance="outline">
+      <mat-label>Instituição</mat-label>
+      <input matInput formControlName="institution" required />
+      <mat-error>Informe a instituição.</mat-error>
+    </mat-form-field>
+    <mat-form-field appearance="outline">
+      <mat-label>Ano</mat-label>
+      <input matInput formControlName="year" type="number" min="1900" step="1" required />
+      <mat-error>Informe um ano inteiro a partir de 1900.</mat-error>
+    </mat-form-field>
+  </mat-dialog-content>
+  <mat-dialog-actions align="end">
+    <button mat-button type="button" mat-dialog-close [disabled]="saving()">Cancelar</button>
+    <button mat-flat-button type="submit" [disabled]="saving()">
+      {{ saving() ? 'Salvando…' : 'Salvar grau' }}
+    </button>
+  </mat-dialog-actions>
+</form>
