@@ -95,9 +95,9 @@ export const ENROLLMENT_STATUS_LABELS: Readonly<Record<EnrollmentStatus, string>
 };
 
 export const HONORS_LABELS: Readonly<Record<Honors, string>> = {
-  'cum laude': 'Cum laude',
-  'magna cum laude': 'Magna cum laude',
-  'summa cum laude': 'Summa cum laude',
+  'cum laude': 'Com láurea',
+  'magna cum laude': 'Com grande láurea',
+  'summa cum laude': 'Com máxima láurea',
 };
 
 /** `ClassStatus` do serviço classes (`active` | `closed`). */

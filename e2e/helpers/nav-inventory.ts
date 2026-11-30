@@ -7,9 +7,7 @@
  */
 export const NAV_PLACEHOLDERS = [
   { path: '/professores', label: 'Professores' },
-  { path: '/alunos', label: 'Alunos' },
   { path: '/recursos', label: 'Recursos' },
   { path: '/disciplinas', label: 'Disciplinas' },
   { path: '/plano-roster', label: 'Plano + roster' },
-  { path: '/minhas-aulas', label: 'Minhas aulas' },
 ] as const;
