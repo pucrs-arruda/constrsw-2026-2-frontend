@@ -1,0 +1,141 @@
+<section class="student-detail" aria-labelledby="student-detail-title">
+  @if (isCompact()) {
+    <a class="student-detail__back" routerLink="/alunos">← Voltar para Alunos</a>
+  }
+
+  <header class="student-detail__page-header">
+    <h1 id="student-detail-title" class="student-detail__title" tabindex="-1">
+      {{ student()?.name || 'Detalhe do aluno' }}
+    </h1>
+    <p class="student-detail__caption">
+      Ficha do aluno, afiliações acadêmicas e turmas em que está matriculado no semestre em curso.
+    </p>
+  </header>
+
+  @if (bannerKind(); as kind) {
+    <app-alert-banner [kind]="kind" [message]="bannerMessage()" />
+  }
+
+  @if (loading()) {
+    <app-skeleton-block label="Carregando aluno…" [lines]="6" />
+  } @else if (notFound()) {
+    <app-empty-state
+      title="Aluno não encontrado."
+      message="O registro solicitado não existe ou foi excluído."
+    >
+      <a emptyCta mat-flat-button color="primary" routerLink="/alunos">Voltar para Alunos</a>
+    </app-empty-state>
+  } @else if (showMaster()) {
+    <div class="student-detail__layout">
+      <div class="student-detail__main">
+        <article class="student-detail__panel" aria-labelledby="student-master-title">
+          <div class="student-detail__panel-header">
+            <h2 id="student-master-title" class="student-detail__panel-title">
+              {{ student()!.name }}
+            </h2>
+            @if (canWrite()) {
+              <div class="student-detail__actions">
+                <button
+                  mat-stroked-button
+                  type="button"
+                  class="student-detail__cta student-detail__danger"
+                  [disabled]="busy()"
+                  (click)="onDeleteStudent()"
+                >
+                  Excluir aluno
+                </button>
+                <button
+                  mat-flat-button
+                  color="primary"
+                  type="button"
+                  class="student-detail__cta"
+                  [disabled]="busy()"
+                  (click)="onEditStudent()"
+                >
+                  Editar aluno
+                </button>
+              </div>
+            }
+          </div>
+          <dl class="student-detail__fields">
+            <div class="student-detail__field">
+              <dt>Matrícula</dt>
+              <dd>{{ student()!.registration_number }}</dd>
+            </div>
+            <div class="student-detail__field">
+              <dt>E-mail</dt>
+              <dd>{{ student()!.email }}</dd>
+            </div>
+            <div class="student-detail__field">
+              <dt>Data de nascimento</dt>
+              <dd>{{ birthDateDisplay() }}</dd>
+            </div>
+            <div class="student-detail__field">
+              <dt>Telefone</dt>
+              <dd>{{ student()!.phone || '—' }}</dd>
+            </div>
+            <div class="student-detail__field">
+              <dt>Láurea</dt>
+              <dd>{{ honorsDisplay() }}</dd>
+            </div>
+          </dl>
+        </article>
+
+        <section class="student-detail__panel" aria-labelledby="student-enrollments-title">
+          <div class="student-detail__panel-header">
+            <h2 id="student-enrollments-title" class="student-detail__panel-title">
+              Afiliações acadêmicas
+            </h2>
+            @if (canWrite()) {
+              <button
+                mat-flat-button
+                color="primary"
+                type="button"
+                class="student-detail__cta"
+                [disabled]="busy()"
+                (click)="onCreateEnrollment()"
+              >
+                Nova afiliação
+              </button>
+            }
+          </div>
+
+          @if (enrollmentsBannerKind(); as kind) {
+            <app-alert-banner [kind]="kind" [message]="enrollmentsBannerMessage()" />
+          }
+
+          @if (enrollmentsLoading()) {
+            <app-skeleton-block label="Carregando afiliações…" [lines]="3" />
+          } @else if (enrollmentRows().length > 0) {
+            <app-responsive-data-table
+              [columns]="columns"
+              [rows]="enrollmentRows()"
+              [showOpen]="false"
+              [showEdit]="canWrite()"
+              [showDelete]="canWrite()"
+              (editRow)="onEditEnrollment($event)"
+              (deleteRow)="onDeleteEnrollment($event)"
+            />
+          } @else if (enrollmentsBannerKind()) {
+            <button mat-stroked-button type="button" (click)="reloadEnrollments()">
+              Tentar novamente
+            </button>
+          } @else {
+            <app-empty-state
+              title="Nenhuma afiliação acadêmica cadastrada."
+              message="Inclua o curso ao qual o aluno está vinculado."
+            >
+              @if (canWrite()) {
+                <button emptyCta mat-flat-button color="primary" type="button" (click)="onCreateEnrollment()">
+                  Nova afiliação
+                </button>
+              }
+            </app-empty-state>
+          }
+        </section>
+      </div>
+
+      <app-student-classes class="student-detail__side" [classes]="student()!.classes" />
+    </div>
+  }
+</section>

@@ -31,6 +31,7 @@ import {
   formatRoomLabel,
 } from '../data/classes.models';
 import { ClassEnrollmentsTab } from './class-enrollments-tab';
+import { ClassLessonsTab } from '../../ux-class-lessons/class-lessons-tab';
 
 const TAB_KEYS = ['alunos', 'aulas', 'reservas'] as const;
 type TabKey = (typeof TAB_KEYS)[number];
@@ -46,6 +47,7 @@ const COMPACT_QUERY = '(max-width: 599.98px)';
     AlertBanner,
     SkeletonBlock,
     ClassEnrollmentsTab,
+    ClassLessonsTab,
   ],
   templateUrl: './class-detail.page.html',
   styleUrl: './class-detail.page.scss',
