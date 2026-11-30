@@ -54,9 +54,10 @@ export const routes: Routes = [
           import('./surfaces/ux-professors/ux-professors.routes').then((m) => m.PROFESSORS_ROUTES),
       },
       {
+        // UX-STUDENTS (Grupo 04).
         path: 'alunos',
-        component: SurfacePlaceholder,
-        data: { title: 'Alunos' },
+        loadChildren: () =>
+          import('./surfaces/ux-students/ux-students.routes').then((m) => m.UX_STUDENTS_ROUTES),
       },
       {
         // UX-ROOMS (Grupo 08). Único ponto de contato da superfície com o shell: um
@@ -93,9 +94,10 @@ export const routes: Routes = [
           ),
       },
       {
+        // UX-STUDENT-READ (Grupo 04).
         path: 'minhas-aulas',
-        component: SurfacePlaceholder,
-        data: { title: 'Minhas aulas' },
+        loadComponent: () =>
+          import('./surfaces/ux-student-read/my-lessons.page').then((m) => m.MyLessonsPage),
       },
     ],
   },

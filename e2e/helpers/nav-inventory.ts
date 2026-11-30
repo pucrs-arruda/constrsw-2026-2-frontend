@@ -6,6 +6,10 @@
  * e `/ocupacao` (UX-OCCUPANCY).
  */
 export const NAV_PLACEHOLDERS = [
+  { path: '/professores', label: 'Professores' },
+  { path: '/recursos', label: 'Recursos' },
+  { path: '/disciplinas', label: 'Disciplinas' },
+  { path: '/plano-roster', label: 'Plano + roster' },
   { path: '/alunos', label: 'Alunos' },
   { path: '/recursos', label: 'Recursos' },
   { path: '/disciplinas', label: 'Disciplinas' },

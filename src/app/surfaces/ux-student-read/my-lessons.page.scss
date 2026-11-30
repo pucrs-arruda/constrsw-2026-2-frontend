@@ -1,0 +1,129 @@
+.my-lessons {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+}
+
+.my-lessons__title {
+  margin: 0 0 0.35rem;
+  font: var(--mat-sys-headline-small);
+  color: var(--mat-sys-on-surface);
+}
+
+.my-lessons__title:focus {
+  outline: none;
+}
+
+.my-lessons__caption {
+  margin: 0;
+  font: var(--mat-sys-body-medium);
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.my-lessons__toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.my-lessons__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.my-lessons__card {
+  min-width: 0;
+  padding: 1rem 1.125rem;
+  border-radius: 12px;
+  border: 1px solid var(--mat-sys-outline-variant);
+  background: var(--mat-sys-surface-container-lowest, #fff);
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  overflow-wrap: anywhere;
+}
+
+.my-lessons__card--past {
+  background: var(--mat-sys-surface-container-low);
+}
+
+.my-lessons__when {
+  margin: 0;
+  font: var(--mat-sys-label-medium);
+  color: var(--mat-sys-primary);
+}
+
+.my-lessons__topic {
+  margin: 0;
+  font: var(--mat-sys-title-medium);
+  color: var(--mat-sys-on-surface);
+}
+
+.my-lessons__room {
+  margin: 0;
+  font: var(--mat-sys-body-medium);
+  color: var(--mat-sys-on-surface);
+}
+
+.my-lessons__meta {
+  margin: 0;
+  font: var(--mat-sys-body-small);
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.my-lessons__assessment {
+  font-weight: 600;
+  color: var(--mat-sys-error);
+}
+
+.my-lessons__plan {
+  min-width: 0;
+  padding: 1rem 1.125rem;
+  border-radius: 12px;
+  background: var(--mat-sys-secondary-container);
+  color: var(--mat-sys-on-secondary-container);
+}
+
+.my-lessons__plan-title {
+  margin: 0;
+  font: var(--mat-sys-title-small);
+  overflow-wrap: anywhere;
+}
+
+.my-lessons__plan-class {
+  margin: 0.25rem 0 0.75rem;
+  font: var(--mat-sys-body-small);
+}
+
+.my-lessons__plan-items {
+  margin: 0;
+  padding-inline-start: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  font: var(--mat-sys-body-medium);
+}
+
+.my-lessons__plan-kind {
+  font: var(--mat-sys-label-medium);
+  margin-inline-end: 0.35rem;
+}
+
+.my-lessons__plan-empty {
+  margin: 0;
+  font: var(--mat-sys-body-medium);
+}
+
+/* Toggle com alvo de toque ≥48px em compact/medium. */
+@media (max-width: 1023.98px) {
+  .my-lessons__toolbar mat-button-toggle-group {
+    min-height: 48px;
+  }
+}

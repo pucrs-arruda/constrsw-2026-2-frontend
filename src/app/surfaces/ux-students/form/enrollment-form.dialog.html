@@ -1,0 +1,64 @@
+<app-edit-dialog-layout [dialogTitle]="dialogTitle" [closeDisabled]="saving()">
+  @if (bannerKind(); as kind) {
+    <app-alert-banner [kind]="kind" [message]="bannerMessage()" />
+  }
+
+  <form class="student-form" [formGroup]="form" (ngSubmit)="save()">
+    <mat-form-field appearance="outline" subscriptSizing="dynamic">
+      <mat-label>Código do curso</mat-label>
+      <input matInput type="text" formControlName="courseCode" autocomplete="off" required maxlength="20" />
+      @if (form.controls.courseCode.touched && form.controls.courseCode.invalid) {
+        <mat-error>Informe o código do curso.</mat-error>
+      }
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" subscriptSizing="dynamic">
+      <mat-label>Nome do curso</mat-label>
+      <input matInput type="text" formControlName="courseName" autocomplete="off" required maxlength="200" />
+      @if (form.controls.courseName.touched && form.controls.courseName.invalid) {
+        <mat-error>Informe o nome do curso.</mat-error>
+      }
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" subscriptSizing="dynamic">
+      <mat-label>Período de ingresso</mat-label>
+      <input matInput type="text" formControlName="admissionTerm" autocomplete="off" required placeholder="2024/1" maxlength="6" />
+      @if (form.controls.admissionTerm.touched && form.controls.admissionTerm.invalid) {
+        <mat-error>Use o formato AAAA/S, com semestre 1 ou 2.</mat-error>
+      }
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" subscriptSizing="dynamic">
+      <mat-label>Situação</mat-label>
+      <mat-select formControlName="status" required>
+        @for (option of statusOptions; track option.value) {
+          <mat-option [value]="option.value">{{ option.label }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" subscriptSizing="dynamic">
+      <mat-label>Início</mat-label>
+      <input matInput type="date" formControlName="startDate" required />
+      @if (form.controls.startDate.touched && form.controls.startDate.invalid) {
+        <mat-error>Informe a data de início.</mat-error>
+      }
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" subscriptSizing="dynamic">
+      <mat-label>Término</mat-label>
+      <input matInput type="date" formControlName="endDate" />
+      <mat-hint>Deixe em branco se o vínculo está em aberto.</mat-hint>
+    </mat-form-field>
+    @if (form.hasError('endBeforeStart') && form.controls.endDate.touched) {
+      <p class="student-form__error" role="alert">O término não pode ser anterior ao início.</p>
+    }
+  </form>
+
+  <div editActions>
+    <button type="button" mat-button [disabled]="saving()" (click)="cancel()">Cancelar</button>
+    <button type="button" mat-flat-button color="primary" [disabled]="saving()" (click)="save()">
+      Salvar
+    </button>
+  </div>
+</app-edit-dialog-layout>
