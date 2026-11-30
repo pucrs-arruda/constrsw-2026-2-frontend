@@ -73,8 +73,11 @@ export const routes: Routes = [
       },
       {
         path: 'disciplinas',
-        component: SurfacePlaceholder,
-        data: { title: 'Disciplinas' },
+        loadComponent: () => import('./features/courses/courses.page').then(m => m.CoursesPage),
+      },
+      {
+        path: 'disciplinas/:id',
+        loadComponent: () => import('./features/courses/courses.page').then(m => m.CoursesPage),
       },
       {
         path: 'turmas',
