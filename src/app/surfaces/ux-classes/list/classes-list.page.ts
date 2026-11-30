@@ -11,11 +11,9 @@ import {
 } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDialog } from '@angular/material/dialog';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatIconModule } from '@angular/material/icon';
-import { MatInputModule } from '@angular/material/input';
 import { Router } from '@angular/router';
 import { forkJoin } from 'rxjs';
+import { IdentityApi } from '../../../shell/identity-api';
 import {
   AlertBanner,
   DataTableColumn,
@@ -31,8 +29,8 @@ import {
   ClassItem,
   ClassesLookups,
   UiErrorState,
+  canManageClassesRoles,
   extractProblemUiError,
-  formatClassStatus,
   formatCourseLabel,
   formatPeriod,
   formatRoomLabel,
@@ -45,7 +43,6 @@ interface ClassTableRow extends DataTableRow {
   courseLabel: string;
   periodLabel: string;
   roomLabel: string;
-  statusLabel: string;
   raw: ClassItem;
 }
 
@@ -54,9 +51,6 @@ interface ClassTableRow extends DataTableRow {
   standalone: true,
   imports: [
     MatButtonModule,
-    MatFormFieldModule,
-    MatIconModule,
-    MatInputModule,
     AlertBanner,
     EmptyState,
     ResponsiveDataTable,
@@ -67,6 +61,7 @@ interface ClassTableRow extends DataTableRow {
 })
 export class ClassesListPage implements OnInit, AfterViewInit {
   private readonly api = inject(ClassesApiService);
+  private readonly identityApi = inject(IdentityApi);
   private readonly router = inject(Router);
   private readonly dialog = inject(MatDialog);
   private readonly breakpoints = inject(BreakpointObserver);
@@ -74,6 +69,7 @@ export class ClassesListPage implements OnInit, AfterViewInit {
   readonly headingEl = viewChild<ElementRef<HTMLHeadingElement>>('pageHeading');
 
   readonly loading = signal(true);
+  readonly canManage = signal(false);
   readonly error = signal<UiErrorState | null>(null);
   readonly actionError = signal<UiErrorState | null>(null);
   readonly classes = signal<ClassItem[]>([]);
@@ -89,7 +85,6 @@ export class ClassesListPage implements OnInit, AfterViewInit {
     { key: 'courseLabel', header: 'Disciplina', priority: 'high' },
     { key: 'periodLabel', header: 'Período', priority: 'high' },
     { key: 'roomLabel', header: 'Sala padrão', priority: 'low' },
-    { key: 'statusLabel', header: 'Situação', priority: 'low' },
   ];
 
   readonly rows = computed<ClassTableRow[]>(() => {
@@ -98,18 +93,17 @@ export class ClassesListPage implements OnInit, AfterViewInit {
 
     return this.classes()
       .map((item) => {
-        const code = item.code?.trim() || item.label?.trim() || item.id.slice(0, 8);
+        const code =
+          item.code?.trim() || item.label?.trim() || item.id.slice(0, 8);
         const courseLabel = formatCourseLabel(item.courseId, lk.courses);
         const periodLabel = formatPeriod(item.year, item.semester);
         const roomLabel = formatRoomLabel(item.roomId, lk.rooms);
-        const statusLabel = formatClassStatus(item.status);
         return {
           id: item.id,
           code,
           courseLabel,
           periodLabel,
           roomLabel,
-          statusLabel,
           raw: item,
         };
       })
@@ -123,13 +117,20 @@ export class ClassesListPage implements OnInit, AfterViewInit {
           row.courseLabel,
           row.periodLabel,
           row.roomLabel,
-          row.statusLabel,
         ].some((field) => field.toLowerCase().includes(term));
       });
   });
 
   ngOnInit(): void {
+    this.loadPermissions();
     this.load();
+  }
+
+  private loadPermissions(): void {
+    this.identityApi.me().subscribe({
+      next: (me) => this.canManage.set(canManageClassesRoles(me.papeis)),
+      error: () => this.canManage.set(false),
+    });
   }
 
   ngAfterViewInit(): void {
@@ -173,17 +174,16 @@ export class ClassesListPage implements OnInit, AfterViewInit {
 
   onCreate(): void {
     this.actionError.set(null);
-    const ref = openEditDialog<ClassFormDialog, ClassFormDialogData, ClassItem | undefined>(
-      this.dialog,
+    const ref = openEditDialog<
       ClassFormDialog,
-      this.breakpoints,
-      {
-        data: {
-          mode: 'create',
-          lookups: this.lookups(),
-        },
+      ClassFormDialogData,
+      ClassItem | undefined
+    >(this.dialog, ClassFormDialog, this.breakpoints, {
+      data: {
+        mode: 'create',
+        lookups: this.lookups(),
       },
-    );
+    });
 
     ref.afterClosed().subscribe((created) => {
       if (created) {
@@ -200,18 +200,17 @@ export class ClassesListPage implements OnInit, AfterViewInit {
   onEditRow(row: DataTableRow): void {
     this.actionError.set(null);
     const item = row as ClassTableRow;
-    const ref = openEditDialog<ClassFormDialog, ClassFormDialogData, ClassItem | undefined>(
-      this.dialog,
+    const ref = openEditDialog<
       ClassFormDialog,
-      this.breakpoints,
-      {
-        data: {
-          mode: 'edit',
-          classItem: item.raw,
-          lookups: this.lookups(),
-        },
+      ClassFormDialogData,
+      ClassItem | undefined
+    >(this.dialog, ClassFormDialog, this.breakpoints, {
+      data: {
+        mode: 'edit',
+        classItem: item.raw,
+        lookups: this.lookups(),
       },
-    );
+    });
 
     ref.afterClosed().subscribe((updated) => {
       if (updated) {

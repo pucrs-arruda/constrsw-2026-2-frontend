@@ -5,38 +5,30 @@
       Turmas
     </h1>
     <p class="classes-page__caption">
-      Turmas do período; abertura, matrículas, aulas e reservas.
+      Turmas do período; reviews e import conforme contrato.
     </p>
   </header>
 
   <div class="classes-page__toolbar">
-    <mat-form-field
-      appearance="outline"
-      subscriptSizing="dynamic"
-      class="classes-page__search"
-    >
-      <mat-icon matPrefix fontSet="material-symbols-outlined" aria-hidden="true">
-        search
-      </mat-icon>
-      <mat-label>Buscar turmas</mat-label>
-      <input
-        matInput
-        type="search"
-        [value]="searchTerm()"
-        (input)="onSearchInput($event)"
-        placeholder="Código, disciplina, período ou sala…"
-        aria-label="Buscar turmas"
-      />
-    </mat-form-field>
+    <input
+      type="search"
+      class="classes-page__search-input"
+      [value]="searchTerm()"
+      (input)="onSearchInput($event)"
+      placeholder="Buscar..."
+      aria-label="Buscar turmas"
+    />
 
-    <button
-      type="button"
-      mat-flat-button
-      class="classes-page__cta"
-      (click)="onCreate()"
-    >
-      Nova turma
-    </button>
+    @if (canManage()) {
+      <button
+        type="button"
+        mat-flat-button
+        class="classes-page__cta"
+        (click)="onCreate()"
+      >
+        Nova turma
+      </button>
+    }
   </div>
 
   @if (actionError(); as err) {
@@ -59,15 +51,17 @@
       title="Nenhuma turma cadastrada ainda."
       message="Abra uma nova turma para associar alunos, aulas e reservas do período."
     >
-      <button
-        emptyCta
-        type="button"
-        mat-flat-button
-        class="classes-page__empty-cta"
-        (click)="onCreate()"
-      >
-        Nova turma
-      </button>
+      @if (canManage()) {
+        <button
+          emptyCta
+          type="button"
+          mat-flat-button
+          class="classes-page__empty-cta"
+          (click)="onCreate()"
+        >
+          Nova turma
+        </button>
+      }
     </app-empty-state>
   } @else if (rows().length === 0) {
     <app-empty-state
@@ -85,12 +79,17 @@
       </button>
     </app-empty-state>
   } @else {
-    <app-responsive-data-table
-      [columns]="columns"
-      [rows]="rows()"
-      (openRow)="onOpenRow($event)"
-      (editRow)="onEditRow($event)"
-      (deleteRow)="onDeleteRow($event)"
-    />
+    <div class="classes-page__table-card">
+      <app-responsive-data-table
+        [columns]="columns"
+        [rows]="rows()"
+        [showOpen]="true"
+        [showEdit]="canManage()"
+        [showDelete]="canManage()"
+        (openRow)="onOpenRow($event)"
+        (editRow)="onEditRow($event)"
+        (deleteRow)="onDeleteRow($event)"
+      />
+    </div>
   }
 </section>

@@ -1,4 +1,4 @@
-import { BffRequestError } from '../../../shared/http';
+import { BffRequestError, formatBffProblemMessage } from '../../../shared/http';
 
 export type ClassStatus = 'active' | 'closed';
 
@@ -93,6 +93,37 @@ export interface ClassesLookups {
   unavailable?: readonly LookupDomain[];
 }
 
+const CLASS_MANAGER_ROLES = new Set([
+  'coordenador',
+  'coordinator',
+  'administrator',
+  'admin',
+]);
+
+const CLASS_ROSTER_READER_ROLES = new Set([
+  'coordenador',
+  'coordinator',
+  'administrator',
+  'admin',
+  'professor',
+]);
+
+export function canManageClassesRoles(
+  roles: readonly string[] | null | undefined,
+): boolean {
+  return (roles ?? []).some((role) =>
+    CLASS_MANAGER_ROLES.has(role.trim().toLowerCase()),
+  );
+}
+
+export function canViewClassRosterRoles(
+  roles: readonly string[] | null | undefined,
+): boolean {
+  return (roles ?? []).some((role) =>
+    CLASS_ROSTER_READER_ROLES.has(role.trim().toLowerCase()),
+  );
+}
+
 export function professorIdOf(prof: ProfessorLookup): string {
   return prof._id ?? prof.id ?? prof.employeeId;
 }
@@ -152,11 +183,18 @@ export function currentAcademicPeriod(now: Date = new Date()): {
       year: 'numeric',
       month: '2-digit',
     }).formatToParts(now);
-    const year = Number(parts.find((p) => p.type === 'year')?.value ?? now.getFullYear());
-    const month = Number(parts.find((p) => p.type === 'month')?.value ?? now.getMonth() + 1);
+    const year = Number(
+      parts.find((p) => p.type === 'year')?.value ?? now.getFullYear(),
+    );
+    const month = Number(
+      parts.find((p) => p.type === 'month')?.value ?? now.getMonth() + 1,
+    );
     return { year, semester: month < 8 ? 1 : 2 };
   } catch {
-    return { year: now.getFullYear(), semester: now.getMonth() + 1 < 8 ? 1 : 2 };
+    return {
+      year: now.getFullYear(),
+      semester: now.getMonth() + 1 < 8 ? 1 : 2,
+    };
   }
 }
 
@@ -179,16 +217,19 @@ export function extractProblemUiError(
 
     const body = err.http.error as Record<string, unknown> | null | undefined;
     if (body && typeof body === 'object') {
-      const detail = typeof body['detail'] === 'string' ? body['detail'].trim() : '';
-      const title = typeof body['title'] === 'string' ? body['title'].trim() : '';
       const code = typeof body['code'] === 'string' ? body['code'].trim() : '';
-      const text = detail || title;
-      if (text) {
-        return {
-          kind: 'refusal',
-          message: code ? `${code}: ${text}` : text,
-        };
+      const detail =
+        typeof body['detail'] === 'string' ? body['detail'].trim() : '';
+      const title =
+        typeof body['title'] === 'string' ? body['title'].trim() : '';
+      if (code.startsWith('FR-') && (detail || title)) {
+        return { kind: 'refusal', message: `${code}: ${detail || title}` };
       }
+    }
+
+    const formatted = formatBffProblemMessage(err);
+    if (formatted) {
+      return { kind: 'refusal', message: formatted };
     }
 
     return {

@@ -1,24 +1,24 @@
 import { BreakpointObserver } from '@angular/cdk/layout';
 import {
   Component,
-  OnInit,
   computed,
+  effect,
   inject,
   input,
   output,
   signal,
 } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDialog } from '@angular/material/dialog';
-import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
-import { MatInputModule } from '@angular/material/input';
+import { MatMenuModule } from '@angular/material/menu';
+import { MatTableModule } from '@angular/material/table';
+import { Router } from '@angular/router';
+import { map } from 'rxjs';
 import {
   AlertBanner,
-  DataTableColumn,
-  DataTableRow,
   EmptyState,
-  ResponsiveDataTable,
   SkeletonBlock,
   openConfirmDialog,
 } from '../../../shared/ui';
@@ -30,107 +30,97 @@ import {
   extractProblemUiError,
 } from '../data/classes.models';
 
-interface EnrolledRow extends DataTableRow {
+interface EnrolledRow {
   id: string;
   name: string;
   registration: string;
-  email: string;
   situation: string;
 }
+
+const COMPACT_QUERY = '(max-width: 599.98px)';
 
 @Component({
   selector: 'app-class-enrollments-tab',
   standalone: true,
   imports: [
     MatButtonModule,
-    MatFormFieldModule,
     MatIconModule,
-    MatInputModule,
+    MatMenuModule,
+    MatTableModule,
     AlertBanner,
     EmptyState,
-    ResponsiveDataTable,
     SkeletonBlock,
   ],
   templateUrl: './class-enrollments-tab.html',
   styleUrl: './class-enrollments-tab.scss',
 })
-export class ClassEnrollmentsTab implements OnInit {
+export class ClassEnrollmentsTab {
   private readonly api = inject(ClassesApiService);
   private readonly dialog = inject(MatDialog);
+  private readonly router = inject(Router);
   private readonly breakpoints = inject(BreakpointObserver);
 
   readonly classItem = input.required<ClassItem>();
+  readonly canManage = input(false);
+  readonly canViewRoster = input(true);
+  readonly identityReady = input(true);
   readonly classUpdated = output<ClassItem>();
 
-  readonly loadingStudents = signal(true);
+  private studentsLoaded = false;
+
+  readonly isCompact = toSignal(
+    this.breakpoints.observe(COMPACT_QUERY).pipe(map((r) => r.matches)),
+    { initialValue: this.breakpoints.isMatched(COMPACT_QUERY) },
+  );
+
+  readonly loadingStudents = signal(false);
   readonly studentsError = signal<UiErrorState | null>(null);
   readonly mutationError = signal<UiErrorState | null>(null);
   readonly saving = signal(false);
   readonly pickerOpen = signal(false);
 
   readonly allStudents = signal<StudentLookup[]>([]);
-  readonly enrolledSearch = signal('');
-  readonly pickerSearch = signal('');
 
-  readonly columns: readonly DataTableColumn[] = [
-    { key: 'name', header: 'Aluno', priority: 'high' },
-    { key: 'registration', header: 'Matrícula', priority: 'high' },
-    { key: 'email', header: 'E-mail', priority: 'low' },
-    { key: 'situation', header: 'Situação', priority: 'low' },
-  ];
+  readonly displayedColumns = ['name', 'registration', 'situation', 'actions'];
 
   readonly isClosed = computed(() => this.classItem().status === 'closed');
 
-  readonly enrolledSet = computed(() => new Set(this.classItem().studentIds ?? []));
+  readonly enrolledSet = computed(
+    () => new Set(this.classItem().studentIds ?? []),
+  );
 
   readonly enrolledRows = computed<EnrolledRow[]>(() => {
+    if (!this.canViewRoster()) {
+      return [];
+    }
     const ids = this.classItem().studentIds ?? [];
     const catalog = new Map(this.allStudents().map((s) => [s.id, s]));
-    const term = this.enrolledSearch().trim().toLowerCase();
 
-    return ids
-      .map((id) => {
-        const student = catalog.get(id);
-        return {
-          id,
-          name: student?.name ?? `Aluno ${id.slice(0, 8)}`,
-          registration: student?.registration_number ?? id,
-          email: student?.email ?? '—',
-          situation: 'Matriculado',
-        };
-      })
-      .filter((row) => {
-        if (!term) {
-          return true;
-        }
-        return (
-          row.name.toLowerCase().includes(term) ||
-          row.registration.toLowerCase().includes(term) ||
-          row.email.toLowerCase().includes(term)
-        );
-      });
+    return ids.map((id) => {
+      const student = catalog.get(id);
+      return {
+        id,
+        name: student?.name ?? `Aluno ${id.slice(0, 8)}`,
+        registration: student?.registration_number ?? id,
+        situation: 'Matriculado',
+      };
+    });
   });
 
   readonly availableStudents = computed<StudentLookup[]>(() => {
     const enrolled = this.enrolledSet();
-    const term = this.pickerSearch().trim().toLowerCase();
-
-    return this.allStudents()
-      .filter((s) => !enrolled.has(s.id) && s.enabled !== false)
-      .filter((s) => {
-        if (!term) {
-          return true;
-        }
-        return (
-          s.name.toLowerCase().includes(term) ||
-          s.registration_number.toLowerCase().includes(term) ||
-          s.email.toLowerCase().includes(term)
-        );
-      });
+    return this.allStudents().filter(
+      (s) => !enrolled.has(s.id) && s.enabled !== false,
+    );
   });
 
-  ngOnInit(): void {
-    this.loadStudents();
+  constructor() {
+    effect(() => {
+      if (this.identityReady() && this.canViewRoster() && !this.studentsLoaded) {
+        this.studentsLoaded = true;
+        this.loadStudents();
+      }
+    });
   }
 
   loadStudents(): void {
@@ -159,21 +149,19 @@ export class ClassEnrollmentsTab implements OnInit {
     this.pickerOpen.update((open) => !open);
   }
 
-  onEnrolledSearch(event: Event): void {
-    this.enrolledSearch.set((event.target as HTMLInputElement).value);
-  }
-
-  onPickerSearch(event: Event): void {
-    this.pickerSearch.set((event.target as HTMLInputElement).value);
+  onOpenStudent(_enrolled: EnrolledRow): void {
+    void this.router.navigate(['/alunos']);
   }
 
   associateStudent(student: StudentLookup): void {
-    if (this.saving() || this.isClosed()) {
+    if (!this.canManage() || this.saving() || this.isClosed()) {
       return;
     }
     this.mutationError.set(null);
     const current = this.classItem();
-    const nextIds = Array.from(new Set([...(current.studentIds ?? []), student.id]));
+    const nextIds = Array.from(
+      new Set([...(current.studentIds ?? []), student.id]),
+    );
 
     this.saving.set(true);
     this.api.patchClass(current.id, { studentIds: nextIds }).subscribe({
@@ -193,14 +181,14 @@ export class ClassEnrollmentsTab implements OnInit {
     });
   }
 
-  onRemoveStudent(row: DataTableRow): void {
-    if (this.saving() || this.isClosed()) {
+  onRemoveStudent(enrolled: EnrolledRow): void {
+    if (!this.canManage() || this.saving() || this.isClosed()) {
       return;
     }
     this.mutationError.set(null);
-    const enrolled = row as EnrolledRow;
     const current = this.classItem();
-    const classCode = current.code?.trim() || current.label?.trim() || 'esta turma';
+    const classCode =
+      current.code?.trim() || current.label?.trim() || 'esta turma';
 
     const ref = openConfirmDialog(
       this.dialog,
@@ -217,7 +205,9 @@ export class ClassEnrollmentsTab implements OnInit {
       if (!confirmed) {
         return;
       }
-      const nextIds = (current.studentIds ?? []).filter((id) => id !== enrolled.id);
+      const nextIds = (current.studentIds ?? []).filter(
+        (id) => id !== enrolled.id,
+      );
       this.saving.set(true);
       this.api.patchClass(current.id, { studentIds: nextIds }).subscribe({
         next: (updated) => {

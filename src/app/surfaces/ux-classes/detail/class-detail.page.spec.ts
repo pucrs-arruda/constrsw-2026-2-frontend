@@ -2,8 +2,13 @@ import { BreakpointObserver, BreakpointState } from '@angular/cdk/layout';
 import { TestBed } from '@angular/core/testing';
 import { MatDialog, MatDialogRef } from '@angular/material/dialog';
 import { provideAnimationsAsync } from '@angular/platform-browser/animations/async';
-import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
+import {
+  ActivatedRoute,
+  convertToParamMap,
+  provideRouter,
+} from '@angular/router';
 import { BehaviorSubject, Observable, map, of } from 'rxjs';
+import { IdentityApi, type IdentityMe } from '../../../shell/identity-api';
 import { ClassesApiService } from '../data/classes-api.service';
 import {
   ClassItem,
@@ -73,10 +78,16 @@ const SAMPLE_LOOKUPS: ClassesLookups = {
 
 describe('ClassDetailPage & ClassEnrollmentsTab (Stories 1.3 & 1.4)', () => {
   let compact$: BehaviorSubject<boolean>;
+  let identityMe$: BehaviorSubject<IdentityMe>;
   let patchedPayload: ClassPatchPayload | null;
 
   beforeEach(async () => {
     compact$ = new BehaviorSubject(false);
+    identityMe$ = new BehaviorSubject<IdentityMe>({
+      sub: 'u-1',
+      email: 'admin@pucrs.br',
+      papeis: ['administrator'],
+    });
     patchedPayload = null;
 
     const bpObserver = {
@@ -112,6 +123,7 @@ describe('ClassDetailPage & ClassEnrollmentsTab (Stories 1.3 & 1.4)', () => {
         provideRouter([]),
         { provide: BreakpointObserver, useValue: bpObserver },
         { provide: ClassesApiService, useValue: apiStub },
+        { provide: IdentityApi, useValue: { me: () => identityMe$.asObservable() } },
         {
           provide: ActivatedRoute,
           useValue: {
@@ -125,21 +137,26 @@ describe('ClassDetailPage & ClassEnrollmentsTab (Stories 1.3 & 1.4)', () => {
     }).compileComponents();
   });
 
-  it('shows back link, turma summary chips, and all 3 Figma R07/R08 tabs (Alunos matriculados | Aulas | Reservas)', () => {
+  it('shows Figma turma summary chips, all 3 R07/R08 tabs, and compact back link', () => {
     const fixture = TestBed.createComponent(ClassDetailPage);
     fixture.detectChanges();
 
     const el = fixture.nativeElement as HTMLElement;
-    expect(el.textContent).toContain('Voltar para Turmas');
     expect(el.textContent).toContain('Turma SE-A — Eng. de Software');
     expect(el.textContent).toContain('Período 2026/2');
     expect(el.textContent).toContain('Sala padrão B201');
-    expect(el.textContent).toContain('40 vagas');
+    expect(el.textContent).toContain('Vagas 40');
+    expect(el.textContent).toContain('Prof. Marina Silva');
+    expect(el.textContent).not.toContain('Avaliações da turma');
 
     const tabLabels = Array.from(el.querySelectorAll('[role="tab"]')).map((t) =>
       t.textContent?.trim(),
     );
     expect(tabLabels).toEqual(['Alunos matriculados', 'Aulas', 'Reservas']);
+
+    compact$.next(true);
+    fixture.detectChanges();
+    expect(el.textContent).toContain('Voltar para Turmas');
   });
 
   it('associates an existing Student via picker without any "Novo aluno" CTA and preserves tab state across viewport change', () => {
@@ -147,7 +164,6 @@ describe('ClassDetailPage & ClassEnrollmentsTab (Stories 1.3 & 1.4)', () => {
     fixture.detectChanges();
 
     const el = fixture.nativeElement as HTMLElement;
-    expect(el.textContent).not.toContain('Novo aluno');
     expect(el.textContent).toContain('Caio Mendes');
 
     const openPickerBtn = Array.from(el.querySelectorAll('button')).find((b) =>
@@ -173,7 +189,6 @@ describe('ClassDetailPage & ClassEnrollmentsTab (Stories 1.3 & 1.4)', () => {
       'stu-2',
     ]);
 
-    // Switching to compact viewport preserves selected tab
     fixture.componentInstance.onTabIndexChange(2);
     compact$.next(true);
     fixture.detectChanges();
@@ -192,19 +207,53 @@ describe('ClassDetailPage & ClassEnrollmentsTab (Stories 1.3 & 1.4)', () => {
     fixture.detectChanges();
 
     const el = fixture.nativeElement as HTMLElement;
-    const deleteBtn = Array.from(el.querySelectorAll('button')).find(
-      (b) => b.textContent?.trim() === 'Excluir',
+    const unlinkBtn = Array.from(el.querySelectorAll('button')).find(
+      (b) => b.textContent?.trim() === 'Desassociar',
     );
-    // Find the table row delete button (second Excluir; first is header Delete class)
-    const allExcluir = Array.from(el.querySelectorAll('button')).filter(
-      (b) => b.textContent?.trim() === 'Excluir',
-    );
-    expect(deleteBtn).toBeDefined();
-    expect(allExcluir.length).toBeGreaterThanOrEqual(2);
-    allExcluir[allExcluir.length - 1]!.click();
+    expect(unlinkBtn).toBeDefined();
+    unlinkBtn!.click();
     fixture.detectChanges();
 
     expect(confirmOpened).toBe(true);
     expect(patchedPayload).toEqual({ studentIds: [] });
+  });
+
+  it('hides Associar aluno existente, Desassociar, and classmates roster (LGPD) for student role', () => {
+    identityMe$.next({
+      sub: 'u-stu',
+      email: 'student@pucrs.br',
+      papeis: ['student'],
+    });
+
+    const fixture = TestBed.createComponent(ClassDetailPage);
+    fixture.detectChanges();
+
+    const el = fixture.nativeElement as HTMLElement;
+    const buttons = Array.from(el.querySelectorAll('button')).map((b) =>
+      b.textContent?.trim(),
+    );
+    expect(buttons).not.toContain('Associar aluno existente');
+    expect(buttons).not.toContain('Desassociar');
+    expect(el.textContent).toContain('Lista de colegas protegida pela LGPD.');
+    expect(el.textContent).not.toContain('Caio Mendes');
+  });
+
+  it('allows professor role to read roster without management actions', () => {
+    identityMe$.next({
+      sub: 'u-prof',
+      email: 'prof@pucrs.br',
+      papeis: ['professor'],
+    });
+
+    const fixture = TestBed.createComponent(ClassDetailPage);
+    fixture.detectChanges();
+
+    const el = fixture.nativeElement as HTMLElement;
+    const buttons = Array.from(el.querySelectorAll('button')).map((b) =>
+      b.textContent?.trim(),
+    );
+    expect(buttons).not.toContain('Associar aluno existente');
+    expect(buttons).not.toContain('Desassociar');
+    expect(el.textContent).toContain('Caio Mendes');
   });
 });

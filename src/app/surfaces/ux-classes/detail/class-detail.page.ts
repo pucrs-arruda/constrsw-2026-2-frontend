@@ -9,23 +9,20 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { MatButtonModule } from '@angular/material/button';
-import { MatDialog } from '@angular/material/dialog';
-import { MatIconModule } from '@angular/material/icon';
 import { MatTabsModule } from '@angular/material/tabs';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { forkJoin } from 'rxjs';
-import {
-  AlertBanner,
-  SkeletonBlock,
-  openConfirmDialog,
-  openEditDialog,
-} from '../../../shared/ui';
+import { forkJoin, map } from 'rxjs';
+import { AlertBanner, SkeletonBlock } from '../../../shared/ui';
+import { IdentityApi } from '../../../shell/identity-api';
 import { ClassesApiService } from '../data/classes-api.service';
 import {
   ClassItem,
   ClassesLookups,
   UiErrorState,
+  canManageClassesRoles,
+  canViewClassRosterRoles,
   extractProblemUiError,
   formatClassStatus,
   formatCourseLabel,
@@ -33,12 +30,12 @@ import {
   formatProfessorLabel,
   formatRoomLabel,
 } from '../data/classes.models';
-import { ClassFormDialog, ClassFormDialogData } from '../list/class-form.dialog';
 import { ClassEnrollmentsTab } from './class-enrollments-tab';
 import { ClassLessonsTab } from '../../ux-class-lessons/class-lessons-tab';
 
 const TAB_KEYS = ['alunos', 'aulas', 'reservas'] as const;
 type TabKey = (typeof TAB_KEYS)[number];
+const COMPACT_QUERY = '(max-width: 599.98px)';
 
 @Component({
   selector: 'app-class-detail-page',
@@ -46,7 +43,6 @@ type TabKey = (typeof TAB_KEYS)[number];
   imports: [
     RouterLink,
     MatButtonModule,
-    MatIconModule,
     MatTabsModule,
     AlertBanner,
     SkeletonBlock,
@@ -60,14 +56,22 @@ export class ClassDetailPage implements OnInit, AfterViewInit {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly api = inject(ClassesApiService);
-  private readonly dialog = inject(MatDialog);
+  private readonly identityApi = inject(IdentityApi);
   private readonly breakpoints = inject(BreakpointObserver);
 
-  readonly headingEl = viewChild<ElementRef<HTMLHeadingElement>>('detailHeading');
+  readonly headingEl =
+    viewChild<ElementRef<HTMLHeadingElement>>('detailHeading');
+
+  readonly isCompact = toSignal(
+    this.breakpoints.observe(COMPACT_QUERY).pipe(map((r) => r.matches)),
+    { initialValue: this.breakpoints.isMatched(COMPACT_QUERY) },
+  );
 
   readonly loading = signal(true);
+  readonly canManage = signal(false);
+  readonly canViewRoster = signal(false);
+  readonly identityLoaded = signal(false);
   readonly error = signal<UiErrorState | null>(null);
-  readonly actionError = signal<UiErrorState | null>(null);
   readonly classItem = signal<ClassItem | null>(null);
   readonly lookups = signal<ClassesLookups>({
     courses: [],
@@ -115,9 +119,24 @@ export class ClassDetailPage implements OnInit, AfterViewInit {
   });
 
   ngOnInit(): void {
-    const initialTab = this.route.snapshot.queryParamMap.get('aba') as TabKey | null;
+    const initialTab = this.route.snapshot.queryParamMap.get(
+      'aba',
+    ) as TabKey | null;
     const idx = initialTab ? TAB_KEYS.indexOf(initialTab) : 0;
     this.selectedTabIndex.set(idx >= 0 ? idx : 0);
+
+    this.identityApi.me().subscribe({
+      next: (me) => {
+        this.canManage.set(canManageClassesRoles(me.papeis));
+        this.canViewRoster.set(canViewClassRosterRoles(me.papeis));
+        this.identityLoaded.set(true);
+      },
+      error: () => {
+        this.canManage.set(false);
+        this.canViewRoster.set(false);
+        this.identityLoaded.set(true);
+      },
+    });
 
     this.load();
   }
@@ -136,7 +155,6 @@ export class ClassDetailPage implements OnInit, AfterViewInit {
 
     this.loading.set(true);
     this.error.set(null);
-    this.actionError.set(null);
 
     forkJoin({
       classItem: this.api.getClass(id),
@@ -173,69 +191,5 @@ export class ClassDetailPage implements OnInit, AfterViewInit {
 
   onClassUpdated(updated: ClassItem): void {
     this.classItem.set(updated);
-  }
-
-  onEdit(): void {
-    const current = this.classItem();
-    if (!current) {
-      return;
-    }
-    this.actionError.set(null);
-    const ref = openEditDialog<ClassFormDialog, ClassFormDialogData, ClassItem | undefined>(
-      this.dialog,
-      ClassFormDialog,
-      this.breakpoints,
-      {
-        data: {
-          mode: 'edit',
-          classItem: current,
-          lookups: this.lookups(),
-        },
-      },
-    );
-
-    ref.afterClosed().subscribe((updated) => {
-      if (updated) {
-        this.classItem.set(updated);
-      }
-    });
-  }
-
-  onDelete(): void {
-    const current = this.classItem();
-    if (!current) {
-      return;
-    }
-    this.actionError.set(null);
-    const ref = openConfirmDialog(
-      this.dialog,
-      {
-        title: `Excluir turma ${this.classCode()}?`,
-        message:
-          'A turma será desativada logicamente e deixará de aparecer nas listagens. Esta ação não pode ser desfeita na interface.',
-        confirmLabel: 'Excluir turma',
-        cancelLabel: 'Cancelar',
-      },
-      this.breakpoints,
-    );
-
-    ref.afterClosed().subscribe((confirmed) => {
-      if (!confirmed) {
-        return;
-      }
-      this.api.deleteClass(current.id).subscribe({
-        next: () => {
-          void this.router.navigate(['/turmas']);
-        },
-        error: (err) => {
-          this.actionError.set(
-            extractProblemUiError(
-              err,
-              'Não foi possível excluir a turma. Tente novamente.',
-            ),
-          );
-        },
-      });
-    });
   }
 }

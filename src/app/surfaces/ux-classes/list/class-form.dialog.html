@@ -1,4 +1,7 @@
-<app-edit-dialog-layout [dialogTitle]="isEdit ? 'Editar turma' : 'Nova turma'">
+<app-edit-dialog-layout
+  [dialogTitle]="isEdit ? 'Editar turma' : 'Nova turma'"
+  [closeDisabled]="saving()"
+>
   <form
     id="class-form"
     class="class-form"
