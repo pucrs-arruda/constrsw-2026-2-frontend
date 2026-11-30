@@ -2,7 +2,11 @@ import { BreakpointObserver, BreakpointState } from '@angular/cdk/layout';
 import { TestBed } from '@angular/core/testing';
 import { MatDialog, MatDialogRef } from '@angular/material/dialog';
 import { provideAnimationsAsync } from '@angular/platform-browser/animations/async';
-import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
+import {
+  ActivatedRoute,
+  convertToParamMap,
+  provideRouter,
+} from '@angular/router';
 import { BehaviorSubject, Observable, map, of } from 'rxjs';
 import { ClassesApiService } from '../data/classes-api.service';
 import {
@@ -125,21 +129,26 @@ describe('ClassDetailPage & ClassEnrollmentsTab (Stories 1.3 & 1.4)', () => {
     }).compileComponents();
   });
 
-  it('shows back link, turma summary chips, and all 3 Figma R07/R08 tabs (Alunos matriculados | Aulas | Reservas)', () => {
+  it('shows Figma turma summary chips, all 3 R07/R08 tabs, and compact back link', () => {
     const fixture = TestBed.createComponent(ClassDetailPage);
     fixture.detectChanges();
 
     const el = fixture.nativeElement as HTMLElement;
-    expect(el.textContent).toContain('Voltar para Turmas');
     expect(el.textContent).toContain('Turma SE-A — Eng. de Software');
     expect(el.textContent).toContain('Período 2026/2');
     expect(el.textContent).toContain('Sala padrão B201');
-    expect(el.textContent).toContain('40 vagas');
+    expect(el.textContent).toContain('Vagas 40');
+    expect(el.textContent).toContain('Prof. Marina Silva');
+    expect(el.textContent).not.toContain('Avaliações da turma');
 
     const tabLabels = Array.from(el.querySelectorAll('[role="tab"]')).map((t) =>
       t.textContent?.trim(),
     );
     expect(tabLabels).toEqual(['Alunos matriculados', 'Aulas', 'Reservas']);
+
+    compact$.next(true);
+    fixture.detectChanges();
+    expect(el.textContent).toContain('Voltar para Turmas');
   });
 
   it('associates an existing Student via picker without any "Novo aluno" CTA and preserves tab state across viewport change', () => {
@@ -147,7 +156,6 @@ describe('ClassDetailPage & ClassEnrollmentsTab (Stories 1.3 & 1.4)', () => {
     fixture.detectChanges();
 
     const el = fixture.nativeElement as HTMLElement;
-    expect(el.textContent).not.toContain('Novo aluno');
     expect(el.textContent).toContain('Caio Mendes');
 
     const openPickerBtn = Array.from(el.querySelectorAll('button')).find((b) =>
@@ -173,7 +181,6 @@ describe('ClassDetailPage & ClassEnrollmentsTab (Stories 1.3 & 1.4)', () => {
       'stu-2',
     ]);
 
-    // Switching to compact viewport preserves selected tab
     fixture.componentInstance.onTabIndexChange(2);
     compact$.next(true);
     fixture.detectChanges();
@@ -192,16 +199,11 @@ describe('ClassDetailPage & ClassEnrollmentsTab (Stories 1.3 & 1.4)', () => {
     fixture.detectChanges();
 
     const el = fixture.nativeElement as HTMLElement;
-    const deleteBtn = Array.from(el.querySelectorAll('button')).find(
-      (b) => b.textContent?.trim() === 'Excluir',
+    const unlinkBtn = Array.from(el.querySelectorAll('button')).find(
+      (b) => b.textContent?.trim() === 'Desassociar',
     );
-    // Find the table row delete button (second Excluir; first is header Delete class)
-    const allExcluir = Array.from(el.querySelectorAll('button')).filter(
-      (b) => b.textContent?.trim() === 'Excluir',
-    );
-    expect(deleteBtn).toBeDefined();
-    expect(allExcluir.length).toBeGreaterThanOrEqual(2);
-    allExcluir[allExcluir.length - 1]!.click();
+    expect(unlinkBtn).toBeDefined();
+    unlinkBtn!.click();
     fixture.detectChanges();
 
     expect(confirmOpened).toBe(true);

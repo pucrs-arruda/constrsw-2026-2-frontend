@@ -51,15 +51,24 @@ export class ClassesApiService {
   loadLookups(): Observable<ClassesLookups> {
     return forkJoin({
       courses: this.bff.get<CourseLookup[]>('/v1/courses').pipe(
-        map((items) => ({ items: Array.isArray(items) ? items : [], ok: true })),
+        map((items) => ({
+          items: Array.isArray(items) ? items : [],
+          ok: true,
+        })),
         catchError(() => of({ items: [] as CourseLookup[], ok: false })),
       ),
       professors: this.bff.get<ProfessorLookup[]>('/v1/professors').pipe(
-        map((items) => ({ items: Array.isArray(items) ? items : [], ok: true })),
+        map((items) => ({
+          items: Array.isArray(items) ? items : [],
+          ok: true,
+        })),
         catchError(() => of({ items: [] as ProfessorLookup[], ok: false })),
       ),
       rooms: this.bff.get<RoomLookup[]>('/v1/rooms').pipe(
-        map((items) => ({ items: Array.isArray(items) ? items : [], ok: true })),
+        map((items) => ({
+          items: Array.isArray(items) ? items : [],
+          ok: true,
+        })),
         catchError(() => of({ items: [] as RoomLookup[], ok: false })),
       ),
     }).pipe(

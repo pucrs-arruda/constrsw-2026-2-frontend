@@ -1,7 +1,7 @@
 .classes-page {
   display: flex;
   flex-direction: column;
-  gap: 1rem;
+  gap: 1.25rem;
   width: 100%;
   max-width: 100%;
   min-width: 0;
@@ -11,29 +11,31 @@
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 0.375rem;
+  gap: 0.5rem;
 }
 
 .classes-page__context-chip {
   display: inline-flex;
   align-items: center;
-  padding: 0.25rem 0.75rem;
+  padding: 0.3rem 0.8rem;
   border-radius: 8px;
-  background: #e5f6fd;
+  background: #e5f5fc;
   color: #063a55;
-  font: var(--mat-sys-label-medium);
+  font-size: 0.75rem;
+  line-height: 1.2;
   font-weight: 600;
 }
 
 .classes-page__title {
-  margin: 0;
-  font: var(--mat-sys-headline-medium);
+  margin: 0.15rem 0 0;
+  font-size: 1.75rem;
+  line-height: 1.2;
   font-weight: 700;
-  color: var(--mat-sys-on-surface);
+  color: #0b2440;
   overflow-wrap: anywhere;
 
   &:focus {
-    outline: 2px solid var(--mat-sys-primary);
+    outline: 2px solid #005ea8;
     outline-offset: 4px;
     border-radius: 4px;
   }
@@ -41,8 +43,9 @@
 
 .classes-page__caption {
   margin: 0;
-  font: var(--mat-sys-body-medium);
-  color: var(--mat-sys-on-surface-variant);
+  font-size: 0.875rem;
+  line-height: 1.45;
+  color: #4a5568;
 }
 
 .classes-page__toolbar {
@@ -51,22 +54,113 @@
   align-items: center;
   justify-content: space-between;
   gap: 0.75rem 1rem;
-  padding: 1rem;
-  border-radius: 12px;
-  background: var(--mat-sys-surface-container-low);
-  border: 1px solid var(--mat-sys-outline-variant);
+  padding: 1rem 1.25rem;
+  border-radius: 14px;
+  background: #eff3f8;
 }
 
-.classes-page__search {
-  flex: 1 1 260px;
-  max-width: 320px;
+.classes-page__search-input {
+  flex: 0 1 320px;
+  width: 320px;
+  max-width: 100%;
+  height: 48px;
+  padding: 0 1rem;
+  border: 1px solid #d5dce6;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #0b2440;
+  font: inherit;
+  font-size: 0.9375rem;
+  box-sizing: border-box;
+
+  &::placeholder {
+    color: #5b6b80;
+  }
+
+  &:focus {
+    outline: 2px solid #005ea8;
+    outline-offset: 1px;
+    border-color: #005ea8;
+  }
 }
 
 .classes-page__cta {
   flex: 0 0 auto;
-  min-height: 40px;
-  border-radius: 20px;
-  padding-inline: 1.5rem;
+  min-height: 44px;
+  border-radius: 999px;
+  padding-inline: 1.75rem;
+  background-color: #005ea8 !important;
+  color: #ffffff !important;
+  font-weight: 600;
+}
+
+.classes-page__table-card {
+  width: 100%;
+  min-width: 0;
+  border-radius: 14px;
+  overflow: hidden;
+  border: 1px solid #cfd7e3;
+  background: #e6ecf3;
+
+  ::ng-deep .rdt-table {
+    background: #e6ecf3;
+  }
+
+  ::ng-deep .mat-mdc-header-row {
+    background: #d9e0ea;
+    height: 48px;
+  }
+
+  ::ng-deep .mat-mdc-header-cell {
+    font-size: 0.8125rem;
+    font-weight: 700;
+    color: #1a2b42;
+    border-bottom-color: #cfd7e3;
+  }
+
+  ::ng-deep .mat-mdc-row {
+    background: #e6ecf3;
+    height: 54px;
+  }
+
+  ::ng-deep .mat-mdc-cell {
+    font-size: 0.875rem;
+    color: #1e293b;
+    border-bottom-color: #cfd7e3;
+  }
+
+  ::ng-deep .mat-mdc-row:last-child .mat-mdc-cell {
+    border-bottom: 0;
+  }
+
+  ::ng-deep .mat-column-code.mat-mdc-cell {
+    font-weight: 600;
+    color: #0b2440;
+  }
+
+  ::ng-deep .rdt-table__actions {
+    justify-content: flex-start;
+    gap: 0.5rem;
+  }
+
+  ::ng-deep .rdt-table__actions .rdt-table__action {
+    min-width: auto;
+    padding-inline: 0.5rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+  }
+
+  ::ng-deep .rdt-table__actions .rdt-table__action:nth-child(1) {
+    color: #005ea8;
+  }
+
+  ::ng-deep .rdt-table__actions .rdt-table__action:nth-child(2) {
+    color: #1a2b42;
+  }
+
+  ::ng-deep .rdt-table__actions .rdt-table__action:nth-child(3) {
+    color: #b3261e;
+  }
 }
 
 .classes-page__banner {
@@ -82,14 +176,8 @@
 
 .classes-page__retry,
 .classes-page__empty-cta {
-  min-height: 40px;
-  border-radius: 20px;
-}
-
-@media (max-width: 1023.98px) {
-  .classes-page__search {
-    max-width: none;
-  }
+  min-height: 44px;
+  border-radius: 999px;
 }
 
 @media (max-width: 599.98px) {
@@ -99,7 +187,7 @@
     padding: 0.75rem;
   }
 
-  .classes-page__search {
+  .classes-page__search-input {
     width: 100%;
     flex: 1 1 auto;
   }
@@ -107,5 +195,11 @@
   .classes-page__cta {
     width: 100%;
     min-height: 48px;
+  }
+
+  .classes-page__table-card {
+    background: transparent;
+    border: 0;
+    border-radius: 0;
   }
 }
