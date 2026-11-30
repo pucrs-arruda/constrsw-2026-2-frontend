@@ -32,7 +32,7 @@ p {
 .view-grid {
   display: grid;
   align-items: start;
-  gap: var(--spacing-gutter);
+  gap: var(--spacing-gutter, 24px);
 }
 
 .panel {
@@ -67,7 +67,7 @@ li {
 
 @media (max-width: 599px) {
   .view-grid {
-    gap: var(--spacing-gutter-compact);
+    gap: var(--spacing-gutter-compact, 16px);
   }
 
   .panel {

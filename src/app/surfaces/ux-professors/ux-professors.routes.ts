@@ -10,6 +10,11 @@ export const PROFESSORS_ROUTES: Routes = [
         loadComponent: () =>
           import('./list/professors-list.page').then((module) => module.ProfessorsListPage),
       },
+      {
+        path: ':id',
+        loadComponent: () =>
+          import('./detail/professor-detail.page').then((module) => module.ProfessorDetailPage),
+      },
     ],
   },
 ];
