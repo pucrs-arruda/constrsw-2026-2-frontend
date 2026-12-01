@@ -74,6 +74,16 @@
             </p>
           </section>
         </mat-tab>
+
+        <mat-tab label="Avaliações">
+          <ng-template matTabContent>
+            <app-class-reviews-tab
+              [classItem]="item"
+              [canSubmit]="canSubmitReview()"
+              [actorKey]="actorKey()"
+            />
+          </ng-template>
+        </mat-tab>
       </mat-tab-group>
     </div>
   }

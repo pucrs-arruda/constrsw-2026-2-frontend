@@ -173,6 +173,9 @@ export class ClassesListPage implements OnInit, AfterViewInit {
   }
 
   onCreate(): void {
+    if (!this.canManage()) {
+      return;
+    }
     this.actionError.set(null);
     const ref = openEditDialog<
       ClassFormDialog,
@@ -198,6 +201,9 @@ export class ClassesListPage implements OnInit, AfterViewInit {
   }
 
   onEditRow(row: DataTableRow): void {
+    if (!this.canManage()) {
+      return;
+    }
     this.actionError.set(null);
     const item = row as ClassTableRow;
     const ref = openEditDialog<
@@ -222,6 +228,9 @@ export class ClassesListPage implements OnInit, AfterViewInit {
   }
 
   onDeleteRow(row: DataTableRow): void {
+    if (!this.canManage()) {
+      return;
+    }
     this.actionError.set(null);
     const item = row as ClassTableRow;
     const ref = openConfirmDialog(

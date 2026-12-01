@@ -48,6 +48,44 @@ export interface ClassPatchPayload {
   modality?: string | null;
 }
 
+export type OrdinalRating = 'very_bad' | 'bad' | 'fair' | 'good' | 'very_good';
+
+export interface ClassReview {
+  id: string;
+  enabled: boolean;
+  classId: string;
+  ordinalRating: OrdinalRating;
+  text?: string | null;
+  createdAt: string;
+}
+
+export interface ClassReviewCreatePayload {
+  ordinalRating: OrdinalRating;
+  text?: string | null;
+}
+
+export interface ClassReviewPatchPayload {
+  ordinalRating?: OrdinalRating;
+  text?: string | null;
+}
+
+export const ORDINAL_RATING_OPTIONS: ReadonlyArray<{
+  value: OrdinalRating;
+  label: string;
+  weight: number;
+}> = [
+  { value: 'very_good', label: 'Muito bom (5)', weight: 5 },
+  { value: 'good', label: 'Bom (4)', weight: 4 },
+  { value: 'fair', label: 'Regular (3)', weight: 3 },
+  { value: 'bad', label: 'Ruim (2)', weight: 2 },
+  { value: 'very_bad', label: 'Muito ruim (1)', weight: 1 },
+];
+
+export function formatOrdinalRating(rating: string | null | undefined): string {
+  const found = ORDINAL_RATING_OPTIONS.find((opt) => opt.value === rating);
+  return found ? found.label : (rating ?? '—');
+}
+
 export interface CourseLookup {
   id: string;
   code: string;
@@ -122,6 +160,46 @@ export function canViewClassRosterRoles(
   return (roles ?? []).some((role) =>
     CLASS_ROSTER_READER_ROLES.has(role.trim().toLowerCase()),
   );
+}
+
+export interface ClassReviewActor {
+  sub?: string | null;
+  papeis?: readonly string[] | null;
+  professorId?: string | null;
+  studentId?: string | null;
+}
+
+/**
+ * AUTH-6 / FR-6: somente professor atribuído ou student matriculado no roster
+ * de uma turma ativa pode criar avaliação. Coordenador/admin/funcionário fora
+ * do roster não podem avaliar.
+ */
+export function canSubmitClassReview(
+  actor: ClassReviewActor | null | undefined,
+  classItem: Pick<ClassItem, 'professorId' | 'studentIds' | 'status'> | null | undefined,
+): boolean {
+  if (!actor || !classItem || classItem.status === 'closed') {
+    return false;
+  }
+  const roles = (actor.papeis ?? []).map((role) => role.trim().toLowerCase());
+  const isProfessor = roles.includes('professor');
+  const isStudent = roles.includes('student') || roles.includes('aluno');
+  if (!isProfessor && !isStudent) {
+    return false;
+  }
+  if (isProfessor) {
+    const profId = actor.professorId?.trim() || actor.sub?.trim() || '';
+    if (profId && classItem.professorId === profId) {
+      return true;
+    }
+  }
+  if (isStudent) {
+    const studentId = actor.studentId?.trim() || actor.sub?.trim() || '';
+    if (studentId && (classItem.studentIds ?? []).includes(studentId)) {
+      return true;
+    }
+  }
+  return false;
 }
 
 export function professorIdOf(prof: ProfessorLookup): string {

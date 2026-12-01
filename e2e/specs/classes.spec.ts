@@ -131,6 +131,13 @@ test.describe('UX-CLASSES (Grupo 01)', () => {
     ).toBeVisible();
     await expect(page.getByRole('tab', { name: 'Aulas' })).toBeVisible();
     await expect(page.getByRole('tab', { name: 'Reservas' })).toBeVisible();
+    await expect(page.getByRole('tab', { name: 'Avaliações' })).toBeVisible();
+
+    await page.getByRole('tab', { name: 'Avaliações' }).click();
+    await expect(page).toHaveURL(/[?&]aba=avaliacoes/);
+    await expect(
+      page.getByRole('button', { name: 'Nova avaliação' }),
+    ).toHaveCount(0);
 
     await page.getByRole('tab', { name: 'Aulas' }).click();
     await expect(page).toHaveURL(/[?&]aba=aulas/);
@@ -240,5 +247,18 @@ test.describe('UX-CLASSES (Grupo 01)', () => {
     if (enrolledStudent) {
       await expect(page.getByText(enrolledStudent.name)).toHaveCount(0);
     }
+
+    await page.getByRole('tab', { name: 'Avaliações' }).click();
+    await expect(
+      page.getByRole('button', { name: 'Nova avaliação' }),
+    ).toBeVisible();
+    await page.getByRole('button', { name: 'Nova avaliação' }).click();
+    await page
+      .getByPlaceholder('Compartilhe seu feedback sobre a turma...')
+      .fill('Avaliação anônima E2E do aluno');
+    await page.getByRole('button', { name: 'Enviar avaliação' }).click();
+    await expect(
+      page.getByText('Avaliação anônima E2E do aluno'),
+    ).toBeVisible();
   });
 });

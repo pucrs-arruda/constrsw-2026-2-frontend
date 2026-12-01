@@ -198,23 +198,38 @@ describe('ClassesListPage (Story 1.1)', () => {
     expect(fixture.componentInstance.classes()).toHaveLength(0);
   });
 
-  it('hides Nova turma, Editar, and Excluir for student role', () => {
-    identityMe$.next({
-      sub: 'u-stu',
-      email: 'student@pucrs.br',
-      papeis: ['student'],
-    });
+  it('hides Nova turma, Editar, and Excluir for student and professor roles and blocks write handlers', () => {
+    const dialog = TestBed.inject(MatDialog);
+    let openedDialogs = 0;
+    dialog.open = (() => {
+      openedDialogs += 1;
+      return { afterClosed: () => of(undefined) } as MatDialogRef<unknown>;
+    }) as typeof dialog.open;
 
-    const fixture = TestBed.createComponent(ClassesListPage);
-    fixture.detectChanges();
+    for (const role of ['student', 'professor']) {
+      identityMe$.next({
+        sub: `u-${role}`,
+        email: `${role}@pucrs.br`,
+        papeis: [role],
+      });
 
-    const el = fixture.nativeElement as HTMLElement;
-    const buttons = Array.from(el.querySelectorAll('button')).map((b) =>
-      b.textContent?.trim(),
-    );
-    expect(buttons).toContain('Abrir');
-    expect(buttons).not.toContain('Nova turma');
-    expect(buttons).not.toContain('Editar');
-    expect(buttons).not.toContain('Excluir');
+      const fixture = TestBed.createComponent(ClassesListPage);
+      fixture.detectChanges();
+
+      const el = fixture.nativeElement as HTMLElement;
+      const buttons = Array.from(el.querySelectorAll('button')).map((b) =>
+        b.textContent?.trim(),
+      );
+      expect(buttons).toContain('Abrir');
+      expect(buttons).not.toContain('Nova turma');
+      expect(buttons).not.toContain('Editar');
+      expect(buttons).not.toContain('Excluir');
+
+      const row = fixture.componentInstance.rows()[0]!;
+      fixture.componentInstance.onCreate();
+      fixture.componentInstance.onEditRow(row);
+      fixture.componentInstance.onDeleteRow(row);
+      expect(openedDialogs).toBe(0);
+    }
   });
 });
