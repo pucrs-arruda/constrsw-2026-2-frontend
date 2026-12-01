@@ -29,6 +29,7 @@ import {
 } from '../../../shared/ui';
 import { RoomsApiService } from '../data/rooms-api.service';
 import type { AccessibilityFeature, Room, RoomView } from '../data/rooms.models';
+import { resourceTypeLabel, type ResourceOption } from '../data/room-resources';
 import { capacityLabel, floorLabel, currentTermLabel } from '../data/rooms.utils';
 import { RoomFormDialog } from '../list/room-form.dialog';
 import { FeatureFormDialog } from './feature-form.dialog';
@@ -66,6 +67,7 @@ export class RoomDetailPage implements OnInit {
   private readonly heading = viewChild.required<ElementRef<HTMLHeadingElement>>('heading');
   private roomRequest?: Subscription;
   private featuresRequest?: Subscription;
+  private resourcesRequest?: Subscription;
   private id = '';
 
   protected readonly room = signal<RoomView | null>(null);
@@ -79,6 +81,10 @@ export class RoomDetailPage implements OnInit {
   protected readonly listParams = signal<Params | undefined>(undefined);
   protected readonly term = computed(() => currentTermLabel(this.room()?.classes ?? []));
   protected readonly capacityLabel = capacityLabel;
+  protected readonly typeLabel = resourceTypeLabel;
+  /** Catálogo do Grupo 06 por id, para mostrar nome e tipo em vez do UUID. `null` = não carregou. */
+  protected readonly resourceIndex = signal<ReadonlyMap<string, ResourceOption> | null>(null);
+  protected readonly resourcesFailed = signal(false);
 
   ngOnInit(): void {
     this.route.paramMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((params) => {
@@ -114,6 +120,7 @@ export class RoomDetailPage implements OnInit {
         },
       });
     this.loadFeatures();
+    this.loadResources();
   }
 
   protected loadFeatures(): void {
@@ -138,6 +145,30 @@ export class RoomDetailPage implements OnInit {
         next: (features) => this.features.set(features),
         error: (error: ApiError) => this.featuresError.set(error),
       });
+  }
+
+  /**
+   * Nomes dos recursos vinculados. Falha aqui não derruba a ficha: os ids continuam na tela,
+   * com o botão de copiar, como antes.
+   */
+  protected loadResources(): void {
+    this.resourcesRequest?.unsubscribe();
+    this.resourcesFailed.set(false);
+    this.resourcesRequest = this.api
+      .listResources()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (items) =>
+          this.resourceIndex.set(new Map(items.map((item) => [item.id.toLowerCase(), item]))),
+        error: () => {
+          this.resourceIndex.set(null);
+          this.resourcesFailed.set(true);
+        },
+      });
+  }
+
+  protected resourceOf(id: string): ResourceOption | undefined {
+    return this.resourceIndex()?.get(id.toLowerCase());
   }
 
   protected async copy(resourceId: string): Promise<void> {

@@ -109,18 +109,36 @@
               @if (item.resourceIds.length) {
                 <ul>
                   @for (id of item.resourceIds; track id) {
+                    @let resource = resourceOf(id);
                     <li>
-                      <code>{{ id }}</code>
-                      <button
-                        mat-button
-                        (click)="copy(id)"
-                        [attr.aria-label]="'Copiar identificador ' + id"
-                      >
-                        Copiar
-                      </button>
+                      @if (resource) {
+                        <a [routerLink]="['/recursos', resource.id]">{{ resource.name }}</a>
+                        <span class="resource-meta">{{ resource.code }} · {{ typeLabel(resource.type) }}</span>
+                        @if (!resource.active) {
+                          <span class="resource-meta">(inativo)</span>
+                        }
+                      } @else {
+                        <code>{{ id }}</code>
+                        @if (resourceIndex()) {
+                          <span class="resource-meta">não encontrado em Recursos</span>
+                        }
+                        <button
+                          mat-button
+                          (click)="copy(id)"
+                          [attr.aria-label]="'Copiar identificador ' + id"
+                        >
+                          Copiar
+                        </button>
+                      }
                     </li>
                   }
                 </ul>
+                @if (resourcesFailed()) {
+                  <p class="resource-meta">
+                    Não foi possível carregar os nomes dos recursos.
+                    <button mat-button (click)="loadResources()">Tentar de novo</button>
+                  </p>
+                }
               }
             </dd>
           </div>

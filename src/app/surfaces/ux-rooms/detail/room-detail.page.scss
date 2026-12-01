@@ -168,3 +168,14 @@ ul {
 
 /* Mesmo motivo da lista: o h1 recebe foco ao trocar de rota. */
 h1 { width: fit-content; }
+.linked-resources li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 8px;
+  padding: 4px 0;
+}
+.resource-meta {
+  color: var(--mat-sys-on-surface-variant);
+  font-size: 0.875rem;
+}
