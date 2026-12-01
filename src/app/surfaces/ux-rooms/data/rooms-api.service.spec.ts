@@ -268,4 +268,36 @@ describe('RoomsApiService — sessão expirada (401)', () => {
     await expect(result).rejects.toMatchObject({ kind: 'forbidden' });
     expect(refresh).not.toHaveBeenCalled();
   });
+
+  it('monta o catálogo de recursos com a sala que já tem cada um', async () => {
+    const resourcesUrl = `${environment.bffBaseUrl.replace(/\/$/, '')}/v1/resources`;
+    const projector = { id: 'PROJ-ID', code: 'PROJ-01', name: 'Projetor', type: 'PROJECTOR', active: true, tags: [] };
+    const result = firstValueFrom(api.resourceCatalog('sala-1'));
+    http.expectOne({ method: 'GET', url: resourcesUrl }).flush([projector]);
+    http.expectOne({ method: 'GET', url: `${url}?page=0&size=100` }).flush(
+      [
+        { ...room, resourceIds: ['outro-id'] },
+        { ...room, id: 'sala-2', code: 'LAB2', resourceIds: ['proj-id'] },
+      ],
+      { headers: { 'X-Total-Count': '2' } },
+    );
+    const catalog = await result;
+    expect(catalog.resources).toEqual([projector]);
+    expect(catalog.holdersKnown).toBe(true);
+    expect(catalog.holders.get('proj-id')).toEqual({ id: 'sala-2', code: 'LAB2' });
+    expect(catalog.holders.has('outro-id')).toBe(false);
+  });
+
+  it('entrega o catálogo sem ocupação quando a lista de salas falha', async () => {
+    const resourcesUrl = `${environment.bffBaseUrl.replace(/\/$/, '')}/v1/resources`;
+    const result = firstValueFrom(api.resourceCatalog());
+    http.expectOne({ method: 'GET', url: resourcesUrl }).flush([]);
+    http.expectOne({ method: 'GET', url: `${url}?page=0&size=100` }).flush(
+      { code: 'BFF-DEPENDENCY' },
+      { status: 503, statusText: 'Service Unavailable' },
+    );
+    const catalog = await result;
+    expect(catalog.holdersKnown).toBe(false);
+    expect(catalog.holders.size).toBe(0);
+  });
 });
