@@ -104,6 +104,16 @@ em curso; o cliente nunca manda `year`/`semester`. Se o serviço `classes` não
 responde, o BFF devolve 503 e a sala **não** volta pela metade — a tela mostra o
 banner de composição indisponível, com "Tentar novamente".
 
+**Recursos da sala (Grupo 06).** A sala guarda só `resourceIds`. O formulário lê o
+catálogo em `GET /api/v1/resources` pelo BFF e mostra cada recurso com nome, código e
+tipo, com busca e caixa de marcar; ninguém digita UUID. Para saber o que já está em
+outra sala (a API rooms recusa com 409), lê também as salas de 100 em 100 e bloqueia
+esses recursos na lista. Se essa leitura falha, nada é bloqueado e o 409 aparece ao
+salvar. Se o catálogo falha, a sala ainda salva e os vínculos que já existiam ficam.
+O detalhe mostra o nome do recurso com link para `/recursos/:id`; sem catálogo, volta
+a mostrar o id com o botão de copiar. Tipos e rótulos ficam em
+`data/room-resources.ts`, sem importar código da superfície do Grupo 06.
+
 **Papéis.** `RoomsAccess` lê `GET /v1/identidade/me` pelo BFF só para não
 oferecer botão que o servidor vai negar; quem recusa escrita é o domínio (403).
 Sem identidade, a tela fica em leitura. Como `classes` filtra por papel,

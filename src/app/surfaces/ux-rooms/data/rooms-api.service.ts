@@ -1,13 +1,25 @@
 import { HttpClient, HttpErrorResponse, type HttpResponse } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Router } from '@angular/router';
-import { catchError, map, of, switchMap, throwError, type Observable } from 'rxjs';
+import {
+  EMPTY,
+  catchError,
+  expand,
+  forkJoin,
+  map,
+  of,
+  reduce,
+  switchMap,
+  throwError,
+  type Observable,
+} from 'rxjs';
 import { environment } from '../../../../environments/environment';
 import { BffClient, BffRequestError } from '../../../shared/http';
 import { AuthSession } from '../../../shell/auth-session';
 import type { ApiError } from './api-error';
 import { toApiError } from './error-parser';
 import { encodeFilterQuery, toHttpParams } from './filter-query';
+import { holdersOf, type ResourceCatalog, type ResourceOption } from './room-resources';
 import type {
   AccessibilityFeature,
   FeatureCreate,
@@ -69,6 +81,7 @@ export class RoomsApiService {
   private readonly router = inject(Router);
   /** `environment.bffBaseUrl` já é o prefixo same-origin do BFF (`/api`); as rotas são `/v1/...`. */
   private readonly path = '/v1/rooms';
+  private readonly resourcesPath = '/v1/resources';
   private readonly baseUrl = `${environment.bffBaseUrl.replace(/\/$/, '')}${this.path}`;
 
   /**
@@ -220,6 +233,50 @@ export class RoomsApiService {
         map(() => undefined),
         catchError(apiFailure),
       ),
+    );
+  }
+
+  /**
+   * Catálogo de recursos do Grupo 06 (`GET /api/v1/resources`, já composto pelo BFF). É de onde
+   * o formulário tira as opções de `resourceIds`, para ninguém precisar digitar UUID.
+   */
+  listResources(): Observable<ResourceOption[]> {
+    return this.authed(() =>
+      this.bff.get<ResourceOption[]>(this.resourcesPath).pipe(
+        map((items) => (Array.isArray(items) ? items : [])),
+        catchError(apiFailure),
+      ),
+    );
+  }
+
+  /**
+   * Recursos + em qual sala cada um já está. A API rooms recusa (409) um recurso que já está
+   * em outra sala; saber isso antes deixa a tela explicar em vez de só mostrar o erro.
+   * Se a lista de salas falhar, o catálogo vem mesmo assim, sem a informação de ocupação.
+   */
+  resourceCatalog(exceptRoomId?: string): Observable<ResourceCatalog> {
+    return forkJoin({
+      resources: this.listResources(),
+      rooms: this.allRooms().pipe(catchError(() => of(null))),
+    }).pipe(
+      map(({ resources, rooms }) => ({
+        resources,
+        holders: rooms ? holdersOf(rooms, exceptRoomId) : new Map(),
+        holdersKnown: rooms !== null,
+      })),
+    );
+  }
+
+  /** Todas as salas, de 100 em 100 (máximo de `size` na API rooms). */
+  private allRooms(): Observable<RoomView[]> {
+    const size = 100;
+    return this.list({ page: 0, size }).pipe(
+      expand((page, index) =>
+        page.items.length && (index + 1) * size < page.total
+          ? this.list({ page: index + 1, size })
+          : EMPTY,
+      ),
+      reduce((rooms, page) => rooms.concat(page.items), [] as RoomView[]),
     );
   }
 
