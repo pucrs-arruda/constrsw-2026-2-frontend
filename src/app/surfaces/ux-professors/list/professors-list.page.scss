@@ -27,7 +27,7 @@ h1 {
   max-width: 20rem;
 }
 
-.page > button {
+.page > button:not(.app-fab) {
   justify-self: start;
 }
 

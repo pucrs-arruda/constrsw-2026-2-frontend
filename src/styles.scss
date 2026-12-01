@@ -87,22 +87,59 @@ app-root {
   max-width: min(560px, calc(100vw - 2rem));
 }
 
-/* FAB de criação, no mesmo lugar e tamanho do de Funcionários. */
+/*
+ * Padrão único de FAB (criação):
+ * - canto inferior direito da viewport
+ * - largura pelo conteúdo (nunca full-width)
+ * - extended compacto (ícone + rótulo)
+ * Empilhamento: .app-fab--raised sobe um degrau.
+ */
 .app-fab-host {
   padding-bottom: 5.5rem;
+  box-sizing: border-box;
 }
 
-.app-fab {
-  position: fixed;
-  inset-inline-end: 1rem;
-  inset-block-end: 1rem;
-  z-index: 4;
-  min-width: 56px;
+button.app-fab.mat-mdc-fab,
+a.app-fab.mat-mdc-fab,
+button.app-fab {
+  position: fixed !important;
+  inset: auto 1.5rem 1.5rem auto !important;
+  top: auto !important;
+  right: 1.5rem !important;
+  bottom: 1.5rem !important;
+  left: auto !important;
+  z-index: 100;
+  width: max-content !important;
+  max-width: calc(100vw - 3rem);
+  min-width: 0 !important;
   min-height: 56px;
+  margin: 0 !important;
+  flex: none !important;
+  align-self: auto !important;
+  justify-self: auto !important;
+  place-self: auto !important;
 }
 
-.app-fab--raised {
-  inset-block-end: 5.5rem;
+button.app-fab.app-fab--raised,
+a.app-fab.app-fab--raised {
+  bottom: 6.5rem !important;
+  inset-block-end: 6.5rem !important;
+}
+
+@media (max-width: 599.98px) {
+  button.app-fab.mat-mdc-fab,
+  a.app-fab.mat-mdc-fab,
+  button.app-fab {
+    right: 1rem !important;
+    bottom: 1rem !important;
+    inset: auto 1rem 1rem auto !important;
+  }
+
+  button.app-fab.app-fab--raised,
+  a.app-fab.app-fab--raised {
+    bottom: 5.75rem !important;
+    inset-block-end: 5.75rem !important;
+  }
 }
 
 /* Figma "Contexto · <tela>" chip above page titles (frames 04–25). */
