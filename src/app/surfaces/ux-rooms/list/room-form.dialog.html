@@ -26,30 +26,102 @@
       <mat-error>Informe uma capacidade inteira de pelo menos 1 ou deixe em branco.</mat-error>
     </mat-form-field>
     <mat-slide-toggle formControlName="active">Ativa</mat-slide-toggle>
-    <mat-form-field appearance="outline">
-      <mat-label>Recursos</mat-label>
-      <mat-chip-grid #resourceGrid aria-label="Recursos" [disabled]="saving()">
-        @for (id of resources(); track id) {
-          <mat-chip-row (removed)="removeResource(id)">
-            {{ id }}
-            <button matChipRemove type="button" [attr.aria-label]="'Remover recurso ' + id">×</button>
-          </mat-chip-row>
-        }
-        <input [formControl]="resourceDraft" [matChipInputFor]="resourceGrid"
-               (matChipInputTokenEnd)="addResource($event)" aria-label="Adicionar recurso" />
-      </mat-chip-grid>
-      <mat-hint>Identificadores dos recursos do Grupo 06</mat-hint>
-    </mat-form-field>
-    @if (resourceDraft.value.trim()) {
-      <p class="resource-instruction" aria-live="polite">
-        {{ validResourceDraft() ? 'Pressione Enter para adicionar o recurso.' : 'Informe um UUID válido.' }}
+    <fieldset class="resources" [disabled]="saving()">
+      <legend>Recursos da sala</legend>
+      <p class="resources-help">
+        Marque os equipamentos que ficam instalados nesta sala, como projetor, computador ou
+        microfone. A lista vem do cadastro de
+        <a href="/recursos" target="_blank" rel="noopener">Recursos</a>.
+        Cada recurso só pode estar em uma sala. Se faltar algum, cadastre em Recursos e volte aqui.
       </p>
-    }
+
+      @if (chosen().length || missing().length) {
+        <div class="chosen" aria-live="polite">
+          <p class="chosen-title">
+            {{ resources().length }}
+            {{ resources().length === 1 ? 'recurso selecionado' : 'recursos selecionados' }}
+          </p>
+          <mat-chip-set aria-label="Recursos selecionados">
+            @for (item of chosen(); track item.id) {
+              <mat-chip (removed)="removeResource(item.id)">
+                {{ item.name }} · {{ item.code }}
+                <button matChipRemove type="button" [attr.aria-label]="'Tirar ' + item.name + ' da sala'">×</button>
+              </mat-chip>
+            }
+            @for (id of missing(); track id) {
+              <mat-chip class="missing" (removed)="removeResource(id)">
+                Recurso não encontrado
+                <button matChipRemove type="button" [attr.aria-label]="'Tirar recurso não encontrado ' + id">×</button>
+              </mat-chip>
+            }
+          </mat-chip-set>
+          @if (missing().length) {
+            <p class="resources-note">
+              Um recurso vinculado não aparece mais no cadastro de Recursos (pode ter sido excluído).
+              Tire da sala para salvar sem ele.
+            </p>
+          }
+        </div>
+      }
+
+      @if (loadingCatalog()) {
+        <p class="resources-state" role="status">
+          <mat-spinner diameter="18" aria-hidden="true" /> Carregando recursos cadastrados…
+        </p>
+      } @else if (catalogError()) {
+        <app-alert-banner kind="refusal" [message]="catalogFailure()" />
+        @if (resources().length) {
+          <p class="resources-note">
+            A sala tem {{ resources().length }}
+            {{ resources().length === 1 ? 'recurso vinculado' : 'recursos vinculados' }}.
+          </p>
+        }
+        <button mat-stroked-button type="button" class="retry" (click)="loadCatalog()">Tentar de novo</button>
+      } @else if (catalog(); as loaded) {
+        @if (!loaded.resources.length) {
+          <p class="resources-state">
+            Ainda não há recursos cadastrados. A sala pode ser salva sem recursos e você vincula depois.
+          </p>
+        } @else {
+          <mat-form-field appearance="outline" subscriptSizing="dynamic">
+            <mat-label>Buscar recurso</mat-label>
+            <input matInput [formControl]="resourceSearch" type="search"
+                   placeholder="Nome, código ou tipo (ex.: projetor)" />
+          </mat-form-field>
+          @if (!loaded.holdersKnown) {
+            <p class="resources-note">
+              Não deu para conferir quais recursos já estão em outras salas. Se escolher um que já
+              está em uso, o sistema avisa ao salvar.
+            </p>
+          }
+          <ul class="resource-list" aria-label="Recursos cadastrados">
+            @for (item of options(); track item.id) {
+              @let holder = holderOf(item.id);
+              <li [class.taken]="!!holder">
+                <mat-checkbox [checked]="isSelected(item.id)" [disabled]="!!holder || saving()"
+                              (change)="toggleResource(item)">
+                  <span class="resource-name">{{ item.name }}</span>
+                  <span class="resource-meta">{{ item.code }} · {{ typeLabel(item.type) }}</span>
+                  @if (holder) {
+                    <span class="resource-tag">Já está na sala {{ holder.code }}</span>
+                  }
+                  @if (!item.active) {
+                    <span class="resource-tag">Inativo</span>
+                  }
+                </mat-checkbox>
+              </li>
+            } @empty {
+              <li class="resources-state">Nenhum recurso encontrado para “{{ resourceSearch.value }}”.</li>
+            }
+          </ul>
+        }
+      }
+    </fieldset>
   </mat-dialog-content>
   <mat-dialog-actions align="end">
     <button mat-button type="button" (click)="cancel()" [disabled]="saving()">Cancelar</button>
     <button mat-flat-button type="submit"
-            [disabled]="saving() || form.invalid || !!resourceDraft.value.trim() || (data.mode === 'edit' && !hasChanges())">
+            [disabled]="saving() || form.invalid || (data.mode === 'edit' && !hasChanges())">
       @if (saving()) {
         <mat-spinner diameter="18" aria-label="Salvando sala" />
       }
