@@ -1,0 +1,74 @@
+<app-edit-dialog-layout dialogTitle="Nova reserva" [closeDisabled]="saving()">
+  <form id="reservation-create-form" [formGroup]="form" (ngSubmit)="save()" novalidate>
+    @if (loadError(); as err) {
+      <app-alert-banner [kind]="err.kind" [message]="err.message" />
+    }
+    @if (error(); as err) {
+      <app-alert-banner [kind]="err.kind" [message]="err.message" />
+    }
+
+    @if (lessonOptions.length === 0) {
+      <p class="hint">{{ noFutureLessons }}</p>
+    } @else {
+      @if (!fixed) {
+        <mat-form-field appearance="outline">
+          <mat-label>Aula</mat-label>
+          <mat-select formControlName="lessonId" required>
+            @for (option of lessonOptions; track option.lesson.id) {
+              <mat-option [value]="option.lesson.id">{{ option.label }}</mat-option>
+            }
+          </mat-select>
+          @if (form.controls.lessonId.hasError('required') && form.controls.lessonId.touched) {
+            <mat-error>Escolha a aula.</mat-error>
+          }
+        </mat-form-field>
+      }
+      @if (selected(); as option) {
+        <p class="hint">A reserva fica na data e faixa da aula: {{ option.long }}.</p>
+      } @else {
+        <p class="hint">A data e a faixa da reserva são as da aula escolhida.</p>
+      }
+
+      @if (loading()) {
+        <app-skeleton-block [lines]="2" label="Carregando recursos…" />
+      } @else if (!loadError()) {
+        <mat-form-field appearance="outline">
+          <mat-label>Recursos</mat-label>
+          <mat-select formControlName="resourceIds" multiple required>
+            @for (option of resourceOptions(); track option.id) {
+              <mat-option [value]="option.id" [disabled]="option.occupied">
+                {{ option.label }}
+                @if (option.occupied) {
+                  {{ occupiedSuffix }}
+                }
+              </mat-option>
+            }
+          </mat-select>
+          @if (
+            form.controls.resourceIds.hasError('required') && form.controls.resourceIds.touched
+          ) {
+            <mat-error>Escolha ao menos um recurso.</mat-error>
+          }
+        </mat-form-field>
+        @if (dropped()) {
+          <p class="hint" role="status">{{ dropped() }}</p>
+        }
+      }
+
+      <mat-form-field appearance="outline">
+        <mat-label>Finalidade</mat-label>
+        <input matInput formControlName="purpose" [attr.maxlength]="purposeMax" />
+        <mat-hint align="end">{{ form.controls.purpose.value.length }}/{{ purposeMax }}</mat-hint>
+        @if (form.controls.purpose.hasError('maxlength')) {
+          <mat-error>Use até {{ purposeMax }} caracteres.</mat-error>
+        }
+      </mat-form-field>
+    }
+  </form>
+  <div editActions>
+    <button mat-button type="button" mat-dialog-close [disabled]="saving()">Cancelar</button>
+    <button mat-flat-button type="submit" form="reservation-create-form" [disabled]="!canSave()">
+      {{ saving() ? 'Salvando…' : 'Salvar reserva' }}
+    </button>
+  </div>
+</app-edit-dialog-layout>

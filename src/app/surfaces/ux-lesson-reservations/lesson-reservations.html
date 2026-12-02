@@ -4,7 +4,15 @@
     aria-labelledby="lesson-reservations-heading"
     [attr.aria-busy]="status() === 'loading' || busy()"
   >
-    <h2 id="lesson-reservations-heading">Reservas da aula</h2>
+    <div class="lr-head">
+      <h2 id="lesson-reservations-heading">Reservas da aula</h2>
+      @if (canCreate()) {
+        <button mat-flat-button type="button" [disabled]="busy()" (click)="create()">
+          <mat-icon fontSet="material-symbols-outlined" aria-hidden="true">add</mat-icon>
+          Nova reserva
+        </button>
+      }
+    </div>
 
     @if (notice()) {
       <p class="notice" role="status">{{ notice() }}</p>

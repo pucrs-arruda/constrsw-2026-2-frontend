@@ -22,12 +22,13 @@ import { IdentityApi, type IdentityMe } from '../../shell/identity-api';
 import type { Lesson } from '../ux-class-lessons/data/lessons.models';
 import { LessonsApiService } from '../ux-class-lessons/data/lessons-api.service';
 import type { ClassItem } from '../ux-classes/data/classes.models';
-import {
-  type ReservationFormData,
-  ReservationFormDialog,
-} from '../ux-classes/detail/reservation-form.dialog';
 import { toIsoDate, todayInSaoPaulo } from '../ux-occupancy/br-date';
 import { FAIXAS } from '../ux-occupancy/faixas';
+import {
+  type ReservationCreateData,
+  ReservationCreateDialog,
+  type ReservationCreateResult,
+} from './reservation-create.dialog';
 import {
   type ReservationUiError,
   canReadReservations,
@@ -45,6 +46,8 @@ import {
 } from './week';
 
 const COMPACT_QUERY = '(max-width: 599.98px)';
+
+export const CREATED_MESSAGE = 'Reserva criada.';
 
 export const INVALID_WEEK_MESSAGE =
   'O endereço tem uma semana inválida ou fora do período da turma. Mostrando a semana atual.';
@@ -261,16 +264,16 @@ export class ClassReservationsTab implements OnInit {
       return;
     }
     this.notice.set('');
-    openEditDialog<ReservationFormDialog, ReservationFormData, boolean>(
+    openEditDialog<ReservationCreateDialog, ReservationCreateData, ReservationCreateResult>(
       this.dialog,
-      ReservationFormDialog,
+      ReservationCreateDialog,
       this.breakpoints,
-      { data: { classItem: this.classItem() } },
+      { data: { lessons: this.lessons() ?? [] } },
     )
       .afterClosed()
-      .subscribe((saved) => {
-        if (saved) {
-          this.notice.set('Reserva salva.');
+      .subscribe((created) => {
+        if (created) {
+          this.notice.set(CREATED_MESSAGE);
           this.reloadTick.update((n) => n + 1);
         }
       });

@@ -17,6 +17,18 @@
 }
 
 /* `font:` do tema sai inválido (A26: família sem aspas); tamanho explícito, igual ao "Tópicos da aula". */
+.lr-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.lr-head button {
+  min-height: 48px;
+}
+
 h2 {
   margin: 0;
   font-size: 1.375rem;

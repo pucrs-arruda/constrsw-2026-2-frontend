@@ -40,17 +40,22 @@ export function mondayOf(iso: string): string {
   return addDays(iso, -offset);
 }
 
+/** Rótulos de um dia `YYYY-MM-DD` ("Ter 08/12" / "Terça 08/12"). */
+export function dayOf(iso: string): WeekDay {
+  const date = parseIsoDate(iso);
+  if (!date) {
+    return { iso, short: iso, long: iso };
+  }
+  return {
+    iso,
+    short: `${SHORT[date.getDay()]} ${ddmm(date)}`,
+    long: `${LONG[date.getDay()]} ${ddmm(date)}`,
+  };
+}
+
 /** Seg–Sáb da semana que começa em `monday`. */
 export function weekDays(monday: string): WeekDay[] {
-  return Array.from({ length: WEEK_DAYS }, (_, i) => {
-    const iso = addDays(monday, i);
-    const date = parseIsoDate(iso)!;
-    return {
-      iso,
-      short: `${SHORT[date.getDay()]} ${ddmm(date)}`,
-      long: `${LONG[date.getDay()]} ${ddmm(date)}`,
-    };
-  });
+  return Array.from({ length: WEEK_DAYS }, (_, i) => dayOf(addDays(monday, i)));
 }
 
 /** "07/12 – 12/12". */

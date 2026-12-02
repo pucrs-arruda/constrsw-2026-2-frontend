@@ -1,0 +1,11 @@
+form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+.hint {
+  margin: 0 0 0.5rem;
+  color: var(--mat-sys-on-surface-variant);
+}

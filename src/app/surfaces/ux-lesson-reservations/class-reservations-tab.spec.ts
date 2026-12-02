@@ -11,8 +11,12 @@ import { AuthSession } from '../../shell/auth-session';
 import type { IdentityMe } from '../../shell/identity-api';
 import type { Lesson } from '../ux-class-lessons/data/lessons.models';
 import type { ClassItem } from '../ux-classes/data/classes.models';
-import { ReservationFormDialog } from '../ux-classes/detail/reservation-form.dialog';
-import { ClassReservationsTab, INVALID_WEEK_MESSAGE } from './class-reservations-tab';
+import {
+  CREATED_MESSAGE,
+  ClassReservationsTab,
+  INVALID_WEEK_MESSAGE,
+} from './class-reservations-tab';
+import { ReservationCreateDialog } from './reservation-create.dialog';
 import type { Reservation } from './reservations-api';
 
 const BFF = environment.bffBaseUrl;
@@ -83,7 +87,7 @@ describe('ClassReservationsTab', () => {
     vi.setSystemTime(new Date('2026-12-02T15:00:00Z'));
     params$ = new BehaviorSubject(convertToParamMap({ aba: 'reservas' }));
     compact$ = new BehaviorSubject(false);
-    dialogResult = true;
+    dialogResult = undefined;
     opened = [];
     const bp = {
       isMatched: () => compact$.value,
@@ -217,17 +221,18 @@ describe('ClassReservationsTab', () => {
     );
   });
 
-  it('Nova reserva: professor da turma abre o diálogo do professor; salvo → aviso e recarga', () => {
-    create(PROFESSOR, [L1]);
+  it('Nova reserva: professor da turma abre o nosso diálogo com as aulas da turma; criada → aviso e recarga', () => {
+    dialogResult = reservation('r1', ['a']);
+    create(PROFESSOR, [L1, L3]);
     flushWeek({ l1: [] });
     button('Nova reserva')!.click();
     fixture.detectChanges();
     expect(opened[0]).toMatchObject({
-      component: ReservationFormDialog,
-      data: { classItem: CLASS },
+      component: ReservationCreateDialog,
+      data: { lessons: [L1, L3] },
     });
     flushWeek({ l1: [reservation('r1', ['a'])] });
-    expect(text()).toContain('Reserva salva.');
+    expect(text()).toContain(CREATED_MESSAGE);
     expect(text()).toContain('Reservada · 1 recurso');
   });
 
