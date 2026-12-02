@@ -1,0 +1,147 @@
+:host {
+  display: block;
+  min-width: 0;
+  max-width: 100%;
+  overflow-x: clip;
+}
+
+/* Mesmo cartão da seção "Tópicos da aula" do detalhe da Aula (grupo 02). */
+.lesson-reservations {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-block: 24px;
+  padding: 24px;
+  border: 1px solid var(--mat-sys-outline-variant);
+  border-radius: 12px;
+}
+
+/* `font:` do tema sai inválido (A26: família sem aspas); tamanho explícito, igual ao "Tópicos da aula". */
+h2 {
+  margin: 0;
+  font-size: 1.375rem;
+  line-height: 1.75rem;
+  font-weight: 400;
+}
+
+.notice {
+  margin: 0;
+  color: var(--mat-sys-on-surface-variant);
+}
+
+button {
+  min-height: 48px;
+}
+
+/* Compact: lista de 2 linhas, sem scroll horizontal. */
+.lr-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.lr-list__item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--mat-sys-outline-variant);
+}
+
+.lr-list__item:last-child {
+  border-bottom: 0;
+}
+
+.lr-list__text {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.lr-list__primary,
+.lr-list__secondary {
+  overflow-wrap: anywhere;
+}
+
+.lr-list__secondary {
+  font-size: 0.875rem;
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.lr-more {
+  flex: 0 0 auto;
+}
+
+/* Medium / expanded: tabela no cartão do kit. */
+.lr-table-wrap {
+  max-width: 100%;
+  overflow-x: clip;
+  border: 1px solid var(--mat-sys-outline);
+  border-radius: 12px;
+  background: var(--mat-sys-surface-container-lowest);
+}
+
+.lr-table {
+  width: 100%;
+  table-layout: auto;
+  --mat-table-background-color: var(--mat-sys-surface-container-lowest);
+  --mat-table-header-headline-color: var(--mat-sys-on-surface-variant);
+  --mat-table-row-item-outline-color: var(--mat-sys-outline-variant);
+}
+
+.lr-table th {
+  background: var(--mat-sys-surface-container);
+  text-transform: uppercase;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.lr-table td {
+  overflow-wrap: anywhere;
+}
+
+.lr-actions-head {
+  text-align: end;
+}
+
+.lr-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 4px;
+  white-space: nowrap;
+}
+
+.lr--cancelled td,
+.lr-list__item.lr--cancelled .lr-list__primary {
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.lr-status {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: var(--mat-sys-secondary-container);
+  color: var(--mat-sys-on-secondary-container);
+  font-size: 0.875rem;
+  white-space: nowrap;
+}
+
+.lr-status--cancelled {
+  background: var(--mat-sys-surface-container-high);
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.lr-danger {
+  --mat-button-text-label-text-color: var(--mat-sys-error);
+  --mat-menu-item-label-text-color: var(--mat-sys-error);
+  color: var(--mat-sys-error);
+}
+
+@media (max-width: 599.98px) {
+  .lesson-reservations {
+    padding: 16px;
+  }
+}

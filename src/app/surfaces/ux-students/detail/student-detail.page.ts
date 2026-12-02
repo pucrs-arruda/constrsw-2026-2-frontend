@@ -2,6 +2,7 @@ import { BreakpointObserver } from '@angular/cdk/layout';
 import { Component, DestroyRef, OnInit, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { MatButtonModule } from '@angular/material/button';
+import { MatIconModule } from '@angular/material/icon';
 import { MatDialog } from '@angular/material/dialog';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { EMPTY, catchError, map, switchMap } from 'rxjs';
@@ -63,6 +64,7 @@ function toEnrollmentRow(enrollment: AcademicEnrollment): DataTableRow {
   standalone: true,
   imports: [
     MatButtonModule,
+    MatIconModule,
     RouterLink,
     AlertBanner,
     EmptyState,

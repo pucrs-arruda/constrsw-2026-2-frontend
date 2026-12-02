@@ -3,6 +3,7 @@ import { afterNextRender, Component, DestroyRef, ElementRef, inject, signal, vie
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
+import { MatIconModule } from '@angular/material/icon';
 import { MatChipsModule } from '@angular/material/chips';
 import { MatDialog } from '@angular/material/dialog';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -78,7 +79,7 @@ function paginatorLabels(): MatPaginatorIntl {
 @Component({
   selector: 'app-rooms-list',
   imports: [
-    ReactiveFormsModule, RouterLink, MatButtonModule, MatChipsModule, MatFormFieldModule,
+    ReactiveFormsModule, RouterLink, MatButtonModule, MatIconModule, MatChipsModule, MatFormFieldModule,
     MatInputModule, MatMenuModule, MatPaginatorModule, MatProgressBarModule, MatSelectModule,
     MatSortModule, MatTableModule, EmptyState, AlertBanner,
     SkeletonBlock,
@@ -86,6 +87,7 @@ function paginatorLabels(): MatPaginatorIntl {
   providers: [{ provide: MatPaginatorIntl, useFactory: paginatorLabels }],
   templateUrl: './rooms-list.page.html',
   styleUrl: './rooms-list.page.scss',
+  host: { class: 'app-fab-host' },
 })
 export class RoomsListPage {
   private readonly api = inject(RoomsApiService);

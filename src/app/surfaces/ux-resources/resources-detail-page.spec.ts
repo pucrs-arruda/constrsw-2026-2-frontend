@@ -232,7 +232,10 @@ describe('ResourcesDetailPage', () => {
   it('shows write actions only for write roles', async () => {
     const writer = await render((req) => req.flush(AGGREGATE));
     expect(text(writer)).toContain('Editar recurso');
-    expect(text(writer)).toContain('Registrar ocorrência');
+    expect(text(writer)).toContain('Nova');
+    expect(
+      (writer.nativeElement as HTMLElement).querySelector('button.app-fab')?.getAttribute('aria-label'),
+    ).toBe('Nova ocorrência');
     expect(text(writer)).toContain('Excluir recurso');
     const actions = Array.from(
       (writer.nativeElement as HTMLElement).querySelectorAll(
@@ -249,7 +252,8 @@ describe('ResourcesDetailPage', () => {
   it('hides write actions for read-only roles', async () => {
     const reader = await render((req) => req.flush(AGGREGATE), ['professor']);
     expect(text(reader)).not.toContain('Editar recurso');
-    expect(text(reader)).not.toContain('Registrar ocorrência');
+    expect(text(reader)).not.toContain('Nova ocorrência');
+    expect((reader.nativeElement as HTMLElement).querySelector('button.app-fab')).toBeNull();
     expect(text(reader)).not.toContain('Excluir');
     expect(
       (reader.nativeElement as HTMLElement).querySelector(

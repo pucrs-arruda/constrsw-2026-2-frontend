@@ -40,7 +40,6 @@
           (input)="search.set($any($event.target).value)"
         />
       </mat-form-field>
-      <button mat-flat-button (click)="edit({ kind: 'course' })">Nova disciplina</button>
     </div>
     @if (filtered().length) {
       <div class="catalog">
@@ -105,12 +104,20 @@
         (action)="search.set('')"
       />
     } @else {
-      <app-empty-state
-        message="Nenhuma disciplina cadastrada."
-        actionLabel="Nova disciplina"
-        (action)="edit({ kind: 'course' })"
-      />
+      <app-empty-state message="Nenhuma disciplina cadastrada." />
     }
+    <button
+      mat-fab
+      extended
+      color="primary"
+      type="button"
+      class="app-fab"
+      aria-label="Nova disciplina"
+      (click)="edit({ kind: 'course' })"
+    >
+      <mat-icon fontSet="material-symbols-outlined" aria-hidden="true">add</mat-icon>
+      Nova
+    </button>
   }
   @case ('detail') {
     @let c = state.course;
@@ -183,7 +190,6 @@
             <li>Nenhuma referência cadastrada.</li>
           }
         </ul>
-        <button mat-button (click)="edit({ kind: 'reference', course: c })">Nova referência</button>
       </section>
       <section class="card">
         <h2>
@@ -217,7 +223,6 @@
             <li>Nenhum item cadastrado no plano de ensino.</li>
           }
         </ol>
-        <button mat-button (click)="edit({ kind: 'item', course: c })">Novo item do plano</button>
       </section>
       <section class="card classes">
         <h2>
@@ -240,5 +245,29 @@
         </ul>
       </section>
     </div>
+    <button
+      mat-fab
+      extended
+      color="primary"
+      type="button"
+      class="app-fab app-fab--raised"
+      aria-label="Nova referência"
+      (click)="edit({ kind: 'reference', course: c })"
+    >
+      <mat-icon fontSet="material-symbols-outlined" aria-hidden="true">add</mat-icon>
+      Nova
+    </button>
+    <button
+      mat-fab
+      extended
+      color="primary"
+      type="button"
+      class="app-fab"
+      aria-label="Novo item do plano"
+      (click)="edit({ kind: 'item', course: c })"
+    >
+      <mat-icon fontSet="material-symbols-outlined" aria-hidden="true">add</mat-icon>
+      Novo
+    </button>
   }
 }

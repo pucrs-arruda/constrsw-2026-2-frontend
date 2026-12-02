@@ -4,7 +4,7 @@ SPA Angular Closed CRAS — ConstrSW 2026/2.
 
 ## Aulas da turma — Grupo 02
 
-Superfície `src/app/surfaces/ux-class-lessons/` (FE-CAP-5, UX-CLASS-LESSONS;
+Tela `src/app/surfaces/ux-class-lessons/` (FE-CAP-5, UX-CLASS-LESSONS;
 Epic 2, Stories 2.1/2.2). A aba Aulas em `/turmas/:id?aba=aulas` lista, busca,
 gera e mantém aulas; `/turmas/:classId/aulas/:lessonId` apresenta o detalhe,
 modalidade, avaliação, sala efetiva e CRUD de tópicos. As chamadas passam pelo
@@ -69,9 +69,9 @@ _bmad-output/specs/spec-frontend/stack.md
 
 Companions de UX: EXPERIENCE + DESIGN em `_bmad-output/planning-artifacts/ux-designs/ux-constrsw-2026-2-2026-11-23/`.
 
-## Donos de superfície (OQ-1 fechada)
+## Donos de tela (OQ-1 fechada)
 
-| Superfície | Dono |
+| Tela | Dono |
 |---|---|
 | UX-LOGIN, UX-HOME, UX-EMPLOYEES | Prof. Arruda |
 | UX-CLASSES, UX-CLASS-ENROLLMENTS | Grupo 01 (`classes`) |
@@ -87,7 +87,7 @@ Mapa canônico: `_bmad-output/specs/spec-frontend/ownership.md`.
 
 ## UX-ROOMS (Grupo 08)
 
-Superfície de salas, em `src/app/surfaces/ux-rooms/`:
+Tela de salas, em `src/app/surfaces/ux-rooms/`:
 
 ```text
 data/    RoomsApiService (BFF /api/v1/rooms), modelos, RoomsAccess (papéis),
@@ -104,12 +104,22 @@ em curso; o cliente nunca manda `year`/`semester`. Se o serviço `classes` não
 responde, o BFF devolve 503 e a sala **não** volta pela metade — a tela mostra o
 banner de composição indisponível, com "Tentar novamente".
 
+**Recursos da sala (Grupo 06).** A sala guarda só `resourceIds`. O formulário lê o
+catálogo em `GET /api/v1/resources` pelo BFF e mostra cada recurso com nome, código e
+tipo, com busca e caixa de marcar; ninguém digita UUID. Para saber o que já está em
+outra sala (a API rooms recusa com 409), lê também as salas de 100 em 100 e bloqueia
+esses recursos na lista. Se essa leitura falha, nada é bloqueado e o 409 aparece ao
+salvar. Se o catálogo falha, a sala ainda salva e os vínculos que já existiam ficam.
+O detalhe mostra o nome do recurso com link para `/recursos/:id`; sem catálogo, volta
+a mostrar o id com o botão de copiar. Tipos e rótulos ficam em
+`data/room-resources.ts`, sem importar código da superfície do Grupo 06.
+
 **Papéis.** `RoomsAccess` lê `GET /v1/identidade/me` pelo BFF só para não
 oferecer botão que o servidor vai negar; quem recusa escrita é o domínio (403).
-Sem identidade, a superfície fica em leitura. Como `classes` filtra por papel,
+Sem identidade, a tela fica em leitura. Como `classes` filtra por papel,
 professor e aluno podem ver menos turmas do que a sala tem, e a tela avisa.
 
-**Kit compartilhado.** A superfície usa `shared/ui` do Prof. Arruda — `AlertBanner`,
+**Kit compartilhado.** A tela usa `shared/ui` do Prof. Arruda — `AlertBanner`,
 `EmptyState`, `SkeletonBlock` e `openConfirmDialog` — e o `BffClient` de `shared/http`
 para as chamadas de item (sala e característica). Só as duas listas usam `HttpClient`
 direto, porque o `BffClient` devolve apenas o corpo e a paginação precisa do header
@@ -121,7 +131,7 @@ moram em `surfaces/ux-rooms/data/`.
 a chamada; se a renovação falha ou o 401 persiste, limpa a sessão e volta ao `/login`.
 
 O banner de composição usa a cópia institucional travada pelo kit ("Serviço de
-composição indisponível."), por isso a superfície não escreve essa frase.
+composição indisponível."), por isso a tela não escreve essa frase.
 
 ## Mockups
 

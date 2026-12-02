@@ -1,7 +1,7 @@
 /**
  * Rotas que ainda apontam para o `SurfacePlaceholder` em `app.routes` — só smoke de navegação.
  *
- * Quando uma superfície entra, a linha dela sai daqui e o próprio grupo passa a cobrir a tela.
+ * Quando uma tela entra, a linha dela sai daqui e o próprio grupo passa a cobrir a tela.
  * Já saíram: `/salas` (UX-ROOMS, Grupo 08), `/turmas` (UX-CLASSES, Grupo 01)
  * e `/ocupacao` (UX-OCCUPANCY).
  */

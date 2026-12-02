@@ -1,4 +1,4 @@
-<section class="lesson-detail" aria-labelledby="lesson-heading" [attr.aria-busy]="loading() || busy()">
+<section class="lesson-detail app-fab-host" aria-labelledby="lesson-heading" [attr.aria-busy]="loading() || busy()">
   <a mat-button [routerLink]="['/turmas', classId]" [queryParams]="{ aba: 'aulas' }">Voltar para Aulas da turma</a>
   @if (loading()) {
     <app-skeleton-block [lines]="5" label="Carregando aula…" />
@@ -25,9 +25,7 @@
       <div><dt>Sala efetiva</dt><dd>{{ room() }}</dd></div>
     </dl>
     <section class="topics" aria-labelledby="topics-heading">
-      <div class="section-heading"><h2 id="topics-heading">Tópicos da aula</h2>
-        @if (permissions().edit) { <button mat-flat-button type="button" (click)="editTopic()" [disabled]="busy()">Novo tópico</button> }
-      </div>
+      <div class="section-heading"><h2 id="topics-heading">Tópicos da aula</h2></div>
       @if (topics().length) {
         <ol>
           @for (topic of topics(); track topic.id) {
@@ -47,5 +45,20 @@
       } @else { <app-empty-state title="Nenhum tópico cadastrado" message="Os tópicos e os itens do plano de ensino desta aula aparecerão aqui." /> }
     </section>
     <a mat-stroked-button [routerLink]="['/turmas', classId]" [queryParams]="{ aba: 'reservas' }">Ver reservas da turma</a>
+    @if (permissions().edit) {
+      <button
+        mat-fab
+        extended
+        color="primary"
+        type="button"
+        class="app-fab"
+        aria-label="Novo tópico"
+        [disabled]="busy()"
+        (click)="editTopic()"
+      >
+        <mat-icon fontSet="material-symbols-outlined" aria-hidden="true">add</mat-icon>
+        Novo
+      </button>
+    }
   }
 </section>

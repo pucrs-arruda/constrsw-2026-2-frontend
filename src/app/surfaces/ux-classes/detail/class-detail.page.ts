@@ -11,11 +11,19 @@ import {
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { MatButtonModule } from '@angular/material/button';
+import { MatDialog } from '@angular/material/dialog';
+import { MatIconModule } from '@angular/material/icon';
+import { MatMenuModule } from '@angular/material/menu';
 import { MatTabsModule } from '@angular/material/tabs';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { forkJoin, map } from 'rxjs';
-import { AlertBanner, SkeletonBlock } from '../../../shared/ui';
-import { IdentityApi, type IdentityMe } from '../../../shell/identity-api';
+import {
+  AlertBanner,
+  SkeletonBlock,
+  openConfirmDialog,
+  openEditDialog,
+} from '../../../shared/ui';
+import { IdentityApi } from '../../../shell/identity-api';
 import { ClassesApiService } from '../data/classes-api.service';
 import {
   ClassItem,
@@ -31,9 +39,14 @@ import {
   formatProfessorLabel,
   formatRoomLabel,
 } from '../data/classes.models';
-import { ClassEnrollmentsTab } from './class-enrollments-tab';
+import {
+  LessonFormData,
+  LessonFormDialog,
+} from '../../ux-class-lessons/lesson-form.dialog';
 import { ClassLessonsTab } from '../../ux-class-lessons/class-lessons-tab';
-import { ClassReviewsTab } from './class-reviews-tab';
+import { ClassFormDialog, ClassFormDialogData } from '../list/class-form.dialog';
+import { ClassEnrollmentsTab } from './class-enrollments-tab';
+import { ReservationFormDialog } from './reservation-form.dialog';
 
 const TAB_KEYS = ['alunos', 'aulas', 'reservas', 'avaliacoes'] as const;
 type TabKey = (typeof TAB_KEYS)[number];
@@ -45,6 +58,8 @@ const COMPACT_QUERY = '(max-width: 599.98px)';
   imports: [
     RouterLink,
     MatButtonModule,
+    MatIconModule,
+    MatMenuModule,
     MatTabsModule,
     AlertBanner,
     SkeletonBlock,
@@ -61,9 +76,11 @@ export class ClassDetailPage implements OnInit, AfterViewInit {
   private readonly api = inject(ClassesApiService);
   private readonly identityApi = inject(IdentityApi);
   private readonly breakpoints = inject(BreakpointObserver);
+  private readonly dialog = inject(MatDialog);
 
   readonly headingEl =
     viewChild<ElementRef<HTMLHeadingElement>>('detailHeading');
+  private readonly lessonsTab = viewChild(ClassLessonsTab);
 
   readonly isCompact = toSignal(
     this.breakpoints.observe(COMPACT_QUERY).pipe(map((r) => r.matches)),
@@ -76,6 +93,8 @@ export class ClassDetailPage implements OnInit, AfterViewInit {
   readonly canViewRoster = signal(false);
   readonly identityLoaded = signal(false);
   readonly error = signal<UiErrorState | null>(null);
+  readonly actionError = signal<UiErrorState | null>(null);
+  readonly notice = signal('');
   readonly classItem = signal<ClassItem | null>(null);
   readonly canSubmitReview = computed(() =>
     canSubmitClassReview(this.currentIdentity(), this.classItem()),
@@ -207,5 +226,106 @@ export class ClassDetailPage implements OnInit, AfterViewInit {
 
   onClassUpdated(updated: ClassItem): void {
     this.classItem.set(updated);
+  }
+
+  onEdit(): void {
+    const current = this.classItem();
+    if (!current) {
+      return;
+    }
+    this.actionError.set(null);
+    const ref = openEditDialog<
+      ClassFormDialog,
+      ClassFormDialogData,
+      ClassItem | undefined
+    >(this.dialog, ClassFormDialog, this.breakpoints, {
+      data: {
+        mode: 'edit',
+        classItem: current,
+        lookups: this.lookups(),
+      },
+    });
+
+    ref.afterClosed().subscribe((updated) => {
+      if (updated) {
+        this.classItem.set(updated);
+      }
+    });
+  }
+
+  onCreateLesson(): void {
+    const item = this.classItem();
+    if (!item) {
+      return;
+    }
+    this.notice.set('');
+    openEditDialog<LessonFormDialog, LessonFormData, unknown>(
+      this.dialog,
+      LessonFormDialog,
+      this.breakpoints,
+      { data: { classItem: item } },
+    )
+      .afterClosed()
+      .subscribe((saved) => {
+        if (saved) {
+          this.notice.set('Aula salva.');
+          this.lessonsTab()?.load();
+        }
+      });
+  }
+
+  onCreateReservation(): void {
+    const item = this.classItem();
+    if (!item) {
+      return;
+    }
+    this.notice.set('');
+    openEditDialog(this.dialog, ReservationFormDialog, this.breakpoints, {
+      data: { classItem: item },
+    })
+      .afterClosed()
+      .subscribe((saved) => {
+        if (saved) {
+          this.notice.set('Reserva salva.');
+        }
+      });
+  }
+
+  onDelete(): void {
+    const current = this.classItem();
+    if (!current) {
+      return;
+    }
+    this.actionError.set(null);
+    const ref = openConfirmDialog(
+      this.dialog,
+      {
+        title: `Excluir turma ${this.classCode()}?`,
+        message:
+          'A turma será desativada logicamente e deixará de aparecer nas listagens. Esta ação não pode ser desfeita na interface.',
+        confirmLabel: 'Excluir turma',
+        cancelLabel: 'Cancelar',
+      },
+      this.breakpoints,
+    );
+
+    ref.afterClosed().subscribe((confirmed) => {
+      if (!confirmed) {
+        return;
+      }
+      this.api.deleteClass(current.id).subscribe({
+        next: () => {
+          void this.router.navigate(['/turmas']);
+        },
+        error: (err) => {
+          this.actionError.set(
+            extractProblemUiError(
+              err,
+              'Não foi possível excluir a turma. Tente novamente.',
+            ),
+          );
+        },
+      });
+    });
   }
 }

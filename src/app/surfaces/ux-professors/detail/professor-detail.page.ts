@@ -3,6 +3,7 @@ import { DatePipe } from '@angular/common';
 import { Component, DestroyRef, OnInit, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatButtonModule } from '@angular/material/button';
+import { MatIconModule } from '@angular/material/icon';
 import { MatDialog } from '@angular/material/dialog';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { EMPTY, Subject, catchError, finalize, map, startWith, switchMap, tap } from 'rxjs';
@@ -33,7 +34,7 @@ function detailError(error: unknown, message: string): DetailError {
 
 @Component({
   selector: 'app-professor-detail',
-  imports: [AlertBanner, DatePipe, EmptyState, MatButtonModule, RouterLink, SkeletonBlock],
+  imports: [AlertBanner, DatePipe, EmptyState, MatButtonModule, MatIconModule, RouterLink, SkeletonBlock],
   providers: [ProfessorsAccess],
   templateUrl: './professor-detail.page.html',
   styleUrl: './professor-detail.page.scss',

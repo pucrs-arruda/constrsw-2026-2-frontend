@@ -202,7 +202,7 @@ describe('ResourcesListPage', () => {
       'funcionario',
     ]);
     const labels = buttonLabels(fixture);
-    expect(labels).toContain('Novo recurso');
+    expect(labels.some((label) => label.includes('Novo'))).toBe(true);
     expect(labels).toContain('Abrir');
     expect(labels).toContain('Editar');
     expect(labels).toContain('Excluir');
@@ -223,7 +223,7 @@ describe('ResourcesListPage', () => {
     expect(labels).toContain('Abrir');
     expect(labels).not.toContain('Editar');
     expect(labels).not.toContain('Excluir');
-    expect(labels.some((label) => label.includes('Novo recurso'))).toBe(false);
+    expect(labels.some((label) => label.includes('Novo'))).toBe(false);
   });
 
   it('opens the create dialog and reloads the list after a save', async () => {

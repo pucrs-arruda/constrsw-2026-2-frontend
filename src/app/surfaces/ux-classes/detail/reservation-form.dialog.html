@@ -1,0 +1,51 @@
+<app-edit-dialog-layout dialogTitle="Nova reserva" [closeDisabled]="saving()">
+  <form id="reservation-form" [formGroup]="form" (ngSubmit)="save()" novalidate>
+    @if (error(); as err) {
+      <app-alert-banner [kind]="err.kind" [message]="err.message" />
+    }
+    @if (loading()) {
+      <p>Carregando aulas da turma…</p>
+    } @else if (lessons().length === 0) {
+      <p>Cadastre uma aula desta turma antes de criar a reserva.</p>
+    } @else {
+      <mat-form-field appearance="outline">
+        <mat-label>Aula</mat-label>
+        <mat-select formControlName="lessonId" required>
+          @for (lesson of lessons(); track lesson.id) {
+            <mat-option [value]="lesson.id">{{ lessonLabel(lesson) }}</mat-option>
+          }
+        </mat-select>
+        @if (form.controls.lessonId.hasError('required') && form.controls.lessonId.touched) {
+          <mat-error>Escolha a aula.</mat-error>
+        }
+      </mat-form-field>
+      <mat-form-field appearance="outline">
+        <mat-label>Recursos</mat-label>
+        <mat-select formControlName="resourceIds" multiple required>
+          @for (resource of resources(); track resource.id) {
+            <mat-option [value]="resource.id">{{ resource.name }}</mat-option>
+          }
+        </mat-select>
+        @if (form.controls.resourceIds.hasError('required') && form.controls.resourceIds.touched) {
+          <mat-error>Escolha ao menos um recurso.</mat-error>
+        }
+      </mat-form-field>
+      <mat-form-field appearance="outline">
+        <mat-label>Finalidade</mat-label>
+        <input matInput formControlName="purpose" />
+      </mat-form-field>
+      <p>A data e a faixa da reserva são as da aula escolhida.</p>
+    }
+  </form>
+  <div editActions>
+    <button mat-button type="button" mat-dialog-close [disabled]="saving()">Cancelar</button>
+    <button
+      mat-flat-button
+      type="submit"
+      form="reservation-form"
+      [disabled]="saving() || loading() || lessons().length === 0"
+    >
+      {{ saving() ? 'Salvando…' : 'Salvar reserva' }}
+    </button>
+  </div>
+</app-edit-dialog-layout>

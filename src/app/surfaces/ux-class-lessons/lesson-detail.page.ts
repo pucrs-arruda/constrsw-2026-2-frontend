@@ -2,6 +2,7 @@ import { BreakpointObserver } from '@angular/cdk/layout';
 import { Component, DestroyRef, ElementRef, afterRenderEffect, computed, inject, signal, viewChild } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatButtonModule } from '@angular/material/button';
+import { MatIconModule } from '@angular/material/icon';
 import { MatDialog } from '@angular/material/dialog';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { Subscription, forkJoin } from 'rxjs';
@@ -16,7 +17,7 @@ import { TopicFormData, TopicFormDialog } from './topic-form.dialog';
 
 @Component({
   selector: 'app-lesson-detail-page', standalone: true,
-  imports: [RouterLink, MatButtonModule, AlertBanner, EmptyState, SkeletonBlock],
+  imports: [RouterLink, MatButtonModule, MatIconModule, AlertBanner, EmptyState, SkeletonBlock],
   templateUrl: './lesson-detail.page.html', styleUrl: './lesson-detail.page.scss',
 })
 export class LessonDetailPage {

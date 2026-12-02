@@ -6,8 +6,6 @@
   width: 100%;
   max-width: 100%;
   min-width: 0;
-  /* clearance so list content is not hidden under the FAB */
-  padding-bottom: 5.5rem;
 }
 
 .employees-list__page-header {
@@ -50,17 +48,6 @@
   flex: 1 1 12rem;
   max-width: 20rem;
   width: 100%;
-}
-
-/* M3 FAB: primary create action, fixed bottom-end (16dp margin) */
-.employees-list__fab {
-  position: fixed;
-  inset-inline-end: 1rem;
-  inset-block-end: 1rem;
-  z-index: 4;
-  /* touch target ≥48px; M3 FAB default 56dp */
-  min-width: 56px;
-  min-height: 56px;
 }
 
 @media (max-width: 599.98px) {

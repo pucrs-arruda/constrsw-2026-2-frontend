@@ -9,6 +9,7 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { MatButtonModule } from '@angular/material/button';
+import { MatIconModule } from '@angular/material/icon';
 import { MatDialog } from '@angular/material/dialog';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { EMPTY, catchError, map, switchMap } from 'rxjs';
@@ -83,6 +84,7 @@ function toDependentRow(dependent: DependentRead): DataTableRow {
   standalone: true,
   imports: [
     MatButtonModule,
+    MatIconModule,
     RouterLink,
     AlertBanner,
     EmptyState,

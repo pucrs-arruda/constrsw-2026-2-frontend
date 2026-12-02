@@ -8,7 +8,7 @@ import {
 /**
  * O serviço students devolve erros no envelope do projeto (`error_code` / `error_description`),
  * e a BFF repassa esse corpo nos verbos de proxy. O mapeador compartilhado só lê problem+json
- * (`detail` / `title`), então esta superfície traduz o envelope do próprio domínio aqui, sem
+ * (`detail` / `title`), então esta tela traduz o envelope do próprio domínio aqui, sem
  * mexer no kit compartilhado.
  */
 export interface StudentErrorView {
@@ -56,7 +56,7 @@ export function domainErrorDescription(http: HttpErrorResponse): string | null {
 }
 
 /**
- * Converte qualquer falha de chamada da BFF em banner da superfície.
+ * Converte qualquer falha de chamada da BFF em banner da tela.
  * 503/502/504/rede → banner de composição com a cópia travada; nada de montar dado parcial.
  */
 export function studentErrorView(err: unknown): StudentErrorView {

@@ -53,7 +53,13 @@ describe('RoomDetailPage', () => {
   let host: HTMLElement;
   const isAdmin = signal(true);
   const paramMap = new Subject<ReturnType<typeof convertToParamMap>>();
-  const api = { get: vi.fn(), listFeatures: vi.fn(), patchFeature: vi.fn(), remove: vi.fn() };
+  const api = {
+    get: vi.fn(),
+    listFeatures: vi.fn(),
+    listResources: vi.fn(),
+    patchFeature: vi.fn(),
+    remove: vi.fn(),
+  };
   const dialog = { open: vi.fn() };
   const snackbar = { open: vi.fn() };
 
@@ -62,6 +68,7 @@ describe('RoomDetailPage', () => {
     isAdmin.set(true);
     api.get.mockReturnValue(of(room));
     api.listFeatures.mockReturnValue(of({ items: [feature], total: 1 }));
+    api.listResources.mockReturnValue(of([]));
     await TestBed.configureTestingModule({
       imports: [RoomDetailPage],
       providers: [
@@ -101,6 +108,35 @@ describe('RoomDetailPage', () => {
     expect(host.textContent).not.toContain('id-de-aluno-privado');
     expect(host.textContent).not.toMatch(/alunos|studentIds/i);
     expect(document.activeElement).toBe(host.querySelector('h1'));
+  });
+
+  it('mostra nome, código e tipo dos recursos vinculados no lugar do UUID', () => {
+    const projector = '0b8a7c55-3f1e-4c2a-9d6b-6a1f2e3d4c5b';
+    const removed = '9f1e2d3c-4b5a-4968-8776-655443322110';
+    api.get.mockReturnValue(of({ ...room, resourceIds: [projector, removed] }));
+    api.listResources.mockReturnValue(of([
+      { id: projector, code: 'PROJ-01', name: 'Projetor da B201', type: 'PROJECTOR', active: true, tags: [] },
+    ]));
+    openRoom();
+    const linked = host.querySelector('.linked-resources')!;
+    expect(linked.textContent).toContain('2 recursos');
+    expect(linked.textContent).toContain('Projetor da B201');
+    expect(linked.textContent).toContain('PROJ-01 · Projetor');
+    expect(linked.textContent).not.toContain(projector);
+    expect(linked.querySelector('a')?.getAttribute('href')).toBe('/recursos/' + projector);
+    expect(linked.textContent).toContain(removed);
+    expect(linked.textContent).toContain('não encontrado em Recursos');
+  });
+
+  it('mantém os ids na tela quando o catálogo de recursos falha', () => {
+    const projector = '0b8a7c55-3f1e-4c2a-9d6b-6a1f2e3d4c5b';
+    api.get.mockReturnValue(of({ ...room, resourceIds: [projector] }));
+    api.listResources.mockReturnValue(throwError(() => ({ kind: 'domain', status: 503, message: 'x' })));
+    openRoom();
+    const linked = host.querySelector('.linked-resources')!;
+    expect(linked.textContent).toContain(projector);
+    expect(linked.textContent).toContain('Não foi possível carregar os nomes dos recursos.');
+    expect(host.textContent).toContain('Laboratório');
   });
 
   it('recusa UUID inválido antes de chamar a API', () => {

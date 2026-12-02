@@ -1,4 +1,4 @@
-<section class="resource-detail" aria-labelledby="resource-detail-title">
+<section class="resource-detail app-fab-host" aria-labelledby="resource-detail-title">
   <a mat-button class="resource-detail__back" routerLink="/recursos">
     <mat-icon fontSet="material-symbols-outlined" aria-hidden="true"
       >arrow_back</mat-icon
@@ -222,21 +222,22 @@
           </ul>
         }
 
-        @if (canWrite()) {
-          <button
-            mat-stroked-button
-            type="button"
-            class="resource-detail__cta resource-detail__occurrence-cta"
-            (click)="onRegisterOccurrence()"
-          >
-            <mat-icon fontSet="material-symbols-outlined" aria-hidden="true"
-              >add</mat-icon
-            >
-            Registrar ocorrência
-          </button>
-        }
         </div>
       </section>
     </div>
+    @if (canWrite()) {
+      <button
+        mat-fab
+        extended
+        color="primary"
+        type="button"
+        class="app-fab"
+        aria-label="Nova ocorrência"
+        (click)="onRegisterOccurrence()"
+      >
+        <mat-icon fontSet="material-symbols-outlined" aria-hidden="true">add</mat-icon>
+        Nova
+      </button>
+    }
   }
 </section>

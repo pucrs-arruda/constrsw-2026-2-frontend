@@ -23,17 +23,24 @@
 .app-shell__menu-btn {
   flex: 0 0 auto;
   width: 48px;
-  height: 48px;
+  height: 56px;
   padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  &:disabled {
+    opacity: 1;
+  }
 }
 
-/* Crest on its own light-blue tile (Figma 04 brand mark), 40×50 asset. */
+/* Navicon: brasão PUCRS (asset 40×50). */
 .app-shell__mark {
-  flex: 0 0 auto;
   width: 40px;
   height: 50px;
   border-radius: 8px;
-  object-fit: cover;
+  object-fit: contain;
+  pointer-events: none;
   background: var(--mat-sys-primary-container);
 }
 
@@ -121,6 +128,34 @@
   width: 280px;
   background: var(--mat-sys-surface-container-lowest);
   border-inline-end: 1px solid var(--mat-sys-outline-variant);
+
+  ::ng-deep .mat-drawer-inner-container {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    overflow: hidden;
+  }
+}
+
+.app-shell__nav {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 100%;
+  height: 100%;
+}
+
+.app-shell__nav-main {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+}
+
+.app-shell__nav-status {
+  flex: 0 0 auto;
+  margin-top: auto;
+  border-top: 1px solid var(--mat-sys-outline-variant);
+  background: var(--mat-sys-surface-container-lowest);
 }
 
 .app-shell__content {
@@ -132,6 +167,13 @@
   max-width: 100%;
   min-width: 0;
   padding: 1.5rem;
+}
+
+.app-shell__main:has(app-status-page) {
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  min-height: calc(100dvh - 68px);
 }
 
 .app-shell--compact .app-shell__caption {
@@ -170,6 +212,10 @@
 
 .app-shell--compact .app-shell__main {
   padding: 1rem;
+}
+
+.app-shell--compact .app-shell__main:has(app-status-page) {
+  padding: 0;
 }
 
 a.app-shell__nav-item--active {

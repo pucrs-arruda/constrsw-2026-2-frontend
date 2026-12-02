@@ -15,7 +15,7 @@ import { AuthSession } from './auth-session';
 import { bearerInterceptor } from './bearer.interceptor';
 import { HomeLanding } from './home-landing';
 import { LoginPage } from './login-page';
-import { NAV_ITEMS } from './nav-items';
+import { NAV_ITEMS, STATUS_NAV_ITEM } from './nav-items';
 import { SurfacePlaceholder } from './surface-placeholder';
 
 @Component({
@@ -135,7 +135,7 @@ describe('AppShell', () => {
     return { fixture };
   }
 
-  it('me 200 fills identity (email + initials) and lists 10 nav items', async () => {
+  it('me 200 fills identity (email + initials) and pins Status at the end of the menu', async () => {
     const { fixture } = await openShell();
     const el = fixture.nativeElement as HTMLElement;
 
@@ -152,7 +152,12 @@ describe('AppShell', () => {
     const labels = Array.from(
       el.querySelectorAll('mat-nav-list a [matListItemTitle]'),
     ).map((a) => a.textContent?.trim());
-    expect(labels).toEqual(NAV_ITEMS.map((i) => i.label));
+    expect(labels).toEqual([
+      ...NAV_ITEMS.map((i) => i.label),
+      STATUS_NAV_ITEM.label,
+    ]);
+    const statusLink = el.querySelector('.app-shell__nav-status a');
+    expect(statusLink?.getAttribute('href')).toBe('/status');
     expect(el.querySelector('.home-landing__title')?.textContent).toContain(
       'Início',
     );

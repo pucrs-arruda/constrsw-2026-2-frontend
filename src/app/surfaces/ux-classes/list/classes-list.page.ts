@@ -11,6 +11,8 @@ import {
 } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDialog } from '@angular/material/dialog';
+import { MatIconModule } from '@angular/material/icon';
+import { MatMenuModule } from '@angular/material/menu';
 import { Router } from '@angular/router';
 import { forkJoin } from 'rxjs';
 import { IdentityApi } from '../../../shell/identity-api';
@@ -35,6 +37,12 @@ import {
   formatPeriod,
   formatRoomLabel,
 } from '../data/classes.models';
+import {
+  LessonFormData,
+  LessonFormDialog,
+} from '../../ux-class-lessons/lesson-form.dialog';
+import { ClassChoiceDialog } from '../detail/class-choice.dialog';
+import { ReservationFormDialog } from '../detail/reservation-form.dialog';
 import { ClassFormDialog, ClassFormDialogData } from './class-form.dialog';
 
 interface ClassTableRow extends DataTableRow {
@@ -51,6 +59,8 @@ interface ClassTableRow extends DataTableRow {
   standalone: true,
   imports: [
     MatButtonModule,
+    MatIconModule,
+    MatMenuModule,
     AlertBanner,
     EmptyState,
     ResponsiveDataTable,
@@ -193,6 +203,49 @@ export class ClassesListPage implements OnInit, AfterViewInit {
         this.classes.update((list) => [created, ...list]);
       }
     });
+  }
+
+  onCreateLesson(): void {
+    this.pickClass('Nova aula', (item) => {
+      openEditDialog<LessonFormDialog, LessonFormData, unknown>(
+        this.dialog,
+        LessonFormDialog,
+        this.breakpoints,
+        { data: { classItem: item } },
+      );
+    });
+  }
+
+  onCreateReservation(): void {
+    this.pickClass('Nova reserva', (item) => {
+      openEditDialog(this.dialog, ReservationFormDialog, this.breakpoints, {
+        data: { classItem: item },
+      });
+    });
+  }
+
+  private pickClass(title: string, next: (item: ClassItem) => void): void {
+    const classes = this.classes();
+    if (classes.length === 0) {
+      return;
+    }
+    if (classes.length === 1) {
+      next(classes[0]);
+      return;
+    }
+    openEditDialog<
+      ClassChoiceDialog,
+      { title: string; classes: readonly ClassItem[] },
+      ClassItem
+    >(this.dialog, ClassChoiceDialog, this.breakpoints, {
+      data: { title, classes },
+    })
+      .afterClosed()
+      .subscribe((item) => {
+        if (item) {
+          next(item);
+        }
+      });
   }
 
   onOpenRow(row: DataTableRow): void {

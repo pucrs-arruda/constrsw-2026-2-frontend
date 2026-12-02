@@ -1,4 +1,4 @@
-<section class="students-list" aria-labelledby="students-list-title">
+<section class="students-list app-fab-host" aria-labelledby="students-list-title">
   <header class="students-list__page-header">
     <div class="students-list__titles">
       <h1 id="students-list-title" class="students-list__title" tabindex="-1">Alunos</h1>
@@ -41,7 +41,7 @@
       title="Nenhum aluno cadastrado ainda."
       [message]="
         canWrite()
-          ? 'Use o botão Novo aluno para cadastrar o primeiro aluno.'
+          ? 'Use o botão Novo para cadastrar o primeiro aluno.'
           : 'Os alunos cadastrados aparecerão aqui.'
       "
     />
@@ -69,12 +69,12 @@
       extended
       color="primary"
       type="button"
-      class="students-list__fab"
+      class="app-fab"
       aria-label="Novo aluno"
       (click)="onCreate()"
     >
       <mat-icon fontSet="material-symbols-outlined" aria-hidden="true">add</mat-icon>
-      Novo aluno
+      Novo
     </button>
   }
 </section>

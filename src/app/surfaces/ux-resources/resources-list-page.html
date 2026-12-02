@@ -1,4 +1,4 @@
-<section class="resources-list" aria-labelledby="resources-list-title">
+<section class="resources-list app-fab-host" aria-labelledby="resources-list-title">
   <header class="resources-list__page-header">
     <div class="resources-list__titles">
       <span class="app-page-context">Contexto · Recursos</span>
@@ -27,17 +27,6 @@
       />
     </mat-form-field>
 
-    @if (canWrite()) {
-      <button
-        mat-flat-button
-        color="primary"
-        type="button"
-        class="resources-list__cta"
-        (click)="onCreate()"
-      >
-        Novo recurso
-      </button>
-    }
   </div>
 
   @if (bannerKind(); as kind) {
@@ -55,7 +44,7 @@
       title="Nenhum recurso cadastrado ainda."
       [message]="
         canWrite()
-          ? 'Use o botão Novo recurso para cadastrar o primeiro.'
+          ? 'Use o botão Novo para cadastrar o primeiro.'
           : 'Os recursos cadastrados aparecerão aqui.'
       "
     />
@@ -75,5 +64,20 @@
       (editRow)="onEditRow($event)"
       (deleteRow)="onDeleteRow($event)"
     />
+  }
+
+  @if (canWrite()) {
+    <button
+      mat-fab
+      extended
+      color="primary"
+      type="button"
+      class="app-fab"
+      aria-label="Novo recurso"
+      (click)="onCreate()"
+    >
+      <mat-icon fontSet="material-symbols-outlined" aria-hidden="true">add</mat-icon>
+      Novo
+    </button>
   }
 </section>

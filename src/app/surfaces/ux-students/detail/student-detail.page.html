@@ -1,4 +1,4 @@
-<section class="student-detail" aria-labelledby="student-detail-title">
+<section class="student-detail app-fab-host" aria-labelledby="student-detail-title">
   @if (isCompact()) {
     <a class="student-detail__back" routerLink="/alunos">← Voltar para Alunos</a>
   }
@@ -86,18 +86,6 @@
             <h2 id="student-enrollments-title" class="student-detail__panel-title">
               Afiliações acadêmicas
             </h2>
-            @if (canWrite()) {
-              <button
-                mat-flat-button
-                color="primary"
-                type="button"
-                class="student-detail__cta"
-                [disabled]="busy()"
-                (click)="onCreateEnrollment()"
-              >
-                Nova afiliação
-              </button>
-            }
           </div>
 
           @if (enrollmentsBannerKind(); as kind) {
@@ -124,18 +112,27 @@
             <app-empty-state
               title="Nenhuma afiliação acadêmica cadastrada."
               message="Inclua o curso ao qual o aluno está vinculado."
-            >
-              @if (canWrite()) {
-                <button emptyCta mat-flat-button color="primary" type="button" (click)="onCreateEnrollment()">
-                  Nova afiliação
-                </button>
-              }
-            </app-empty-state>
+            />
           }
         </section>
       </div>
 
       <app-student-classes class="student-detail__side" [classes]="student()!.classes" />
     </div>
+    @if (canWrite()) {
+      <button
+        mat-fab
+        extended
+        color="primary"
+        type="button"
+        class="app-fab"
+        aria-label="Nova afiliação"
+        [disabled]="busy()"
+        (click)="onCreateEnrollment()"
+      >
+        <mat-icon fontSet="material-symbols-outlined" aria-hidden="true">add</mat-icon>
+        Nova
+      </button>
+    }
   }
 </section>

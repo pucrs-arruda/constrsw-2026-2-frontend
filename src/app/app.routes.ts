@@ -60,7 +60,7 @@ export const routes: Routes = [
           import('./surfaces/ux-students/ux-students.routes').then((m) => m.UX_STUDENTS_ROUTES),
       },
       {
-        // UX-ROOMS (Grupo 08). Único ponto de contato da superfície com o shell: um
+        // UX-ROOMS (Grupo 08). Único ponto de contato da tela com o shell: um
         // `loadChildren`, para a rota do dono não precisar conhecer as telas de dentro.
         path: 'salas',
         loadChildren: () =>
@@ -97,6 +97,10 @@ export const routes: Routes = [
           import('./surfaces/ux-professor-view/professor-view.page').then(
             (m) => m.ProfessorViewPage,
           ),
+      },
+      {
+        path: 'status',
+        loadComponent: () => import('./shell/status-page').then((m) => m.StatusPage),
       },
       {
         // UX-STUDENT-READ (Grupo 04).

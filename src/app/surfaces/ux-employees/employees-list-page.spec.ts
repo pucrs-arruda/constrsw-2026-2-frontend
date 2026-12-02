@@ -171,7 +171,7 @@ describe('EmployeesListPage', () => {
     expect(el.querySelector('app-empty-state')).not.toBeNull();
     expect(el.textContent).toContain('Nenhum funcionário cadastrado ainda.');
     expect(el.querySelector('app-responsive-data-table')).toBeNull();
-    const fab = el.querySelector('button.employees-list__fab');
+    const fab = el.querySelector('button.app-fab');
     expect(fab).not.toBeNull();
     expect((fab?.textContent ?? '').trim()).toContain('Novo');
   });
@@ -190,7 +190,7 @@ describe('EmployeesListPage', () => {
     const el = fixture.nativeElement as HTMLElement;
     expect(el.querySelector('app-empty-state')).not.toBeNull();
     expect(el.querySelector('[role="alert"]')).toBeNull();
-    expect(el.querySelector('button.employees-list__fab')).not.toBeNull();
+    expect(el.querySelector('button.app-fab')).not.toBeNull();
   });
 
   it('filters rows client-side by search query', async () => {
@@ -246,7 +246,7 @@ describe('EmployeesListPage', () => {
     fixture.detectChanges();
 
     const el = fixture.nativeElement as HTMLElement;
-    expect(el.querySelector('button.employees-list__fab')).toBeNull();
+    expect(el.querySelector('button.app-fab')).toBeNull();
   });
 
   it('navigates to detail stub when Abrir is clicked', async () => {
@@ -275,7 +275,7 @@ describe('EmployeesListPage', () => {
     fixture.detectChanges();
 
     const el = fixture.nativeElement as HTMLElement;
-    const fab = el.querySelector('button.employees-list__fab') as HTMLButtonElement | null;
+    const fab = el.querySelector('button.app-fab') as HTMLButtonElement | null;
     expect(fab).toBeTruthy();
     fab!.click();
     expect(navigateSpy).toHaveBeenCalledWith('/funcionarios/novo');
