@@ -23,13 +23,14 @@ import {
   openConfirmDialog,
   openEditDialog,
 } from '../../../shared/ui';
-import { IdentityApi } from '../../../shell/identity-api';
+import { IdentityApi, type IdentityMe } from '../../../shell/identity-api';
 import { ClassesApiService } from '../data/classes-api.service';
 import {
   ClassItem,
   ClassesLookups,
   UiErrorState,
   canManageClassesRoles,
+  canSubmitClassReview,
   canViewClassRosterRoles,
   extractProblemUiError,
   formatClassStatus,
@@ -45,10 +46,11 @@ import {
 import { ClassLessonsTab } from '../../ux-class-lessons/class-lessons-tab';
 import { ClassFormDialog, ClassFormDialogData } from '../list/class-form.dialog';
 import { ClassEnrollmentsTab } from './class-enrollments-tab';
+import { ClassReviewsTab } from './class-reviews-tab';
 import { ReservationFormDialog } from './reservation-form.dialog';
 import { ClassReservationsTab } from '../../ux-lesson-reservations/class-reservations-tab';
 
-const TAB_KEYS = ['alunos', 'aulas', 'reservas'] as const;
+const TAB_KEYS = ['alunos', 'aulas', 'reservas', 'avaliacoes'] as const;
 type TabKey = (typeof TAB_KEYS)[number];
 const COMPACT_QUERY = '(max-width: 599.98px)';
 
@@ -66,6 +68,7 @@ const COMPACT_QUERY = '(max-width: 599.98px)';
     ClassEnrollmentsTab,
     ClassLessonsTab,
     ClassReservationsTab,
+    ClassReviewsTab,
   ],
   templateUrl: './class-detail.page.html',
   styleUrl: './class-detail.page.scss',
@@ -88,6 +91,7 @@ export class ClassDetailPage implements OnInit, AfterViewInit {
   );
 
   readonly loading = signal(true);
+  readonly currentIdentity = signal<IdentityMe | null>(null);
   readonly canManage = signal(false);
   readonly canViewRoster = signal(false);
   readonly identityLoaded = signal(false);
@@ -95,6 +99,16 @@ export class ClassDetailPage implements OnInit, AfterViewInit {
   readonly actionError = signal<UiErrorState | null>(null);
   readonly notice = signal('');
   readonly classItem = signal<ClassItem | null>(null);
+  readonly canSubmitReview = computed(() =>
+    canSubmitClassReview(this.currentIdentity(), this.classItem()),
+  );
+  readonly actorKey = computed(
+    () =>
+      this.currentIdentity()?.studentId ||
+      this.currentIdentity()?.professorId ||
+      this.currentIdentity()?.sub ||
+      null,
+  );
   readonly lookups = signal<ClassesLookups>({
     courses: [],
     professors: [],
@@ -149,11 +163,13 @@ export class ClassDetailPage implements OnInit, AfterViewInit {
 
     this.identityApi.me().subscribe({
       next: (me) => {
+        this.currentIdentity.set(me);
         this.canManage.set(canManageClassesRoles(me.papeis));
         this.canViewRoster.set(canViewClassRosterRoles(me.papeis));
         this.identityLoaded.set(true);
       },
       error: () => {
+        this.currentIdentity.set(null);
         this.canManage.set(false);
         this.canViewRoster.set(false);
         this.identityLoaded.set(true);

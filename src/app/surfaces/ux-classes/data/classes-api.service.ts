@@ -5,6 +5,9 @@ import {
   ClassCreatePayload,
   ClassItem,
   ClassPatchPayload,
+  ClassReview,
+  ClassReviewCreatePayload,
+  ClassReviewPatchPayload,
   ClassesLookups,
   CourseLookup,
   LookupDomain,
@@ -42,6 +45,39 @@ export class ClassesApiService {
 
   listStudents(): Observable<StudentLookup[]> {
     return this.bff.get<StudentLookup[]>('/v1/students');
+  }
+
+  listReviews(classId: string): Observable<ClassReview[]> {
+    return this.bff.get<ClassReview[]>(
+      `/v1/classes/${encodeURIComponent(classId)}/reviews`,
+    );
+  }
+
+  createReview(
+    classId: string,
+    payload: ClassReviewCreatePayload,
+  ): Observable<ClassReview> {
+    return this.bff.post<ClassReview>(
+      `/v1/classes/${encodeURIComponent(classId)}/reviews`,
+      payload,
+    );
+  }
+
+  patchReview(
+    classId: string,
+    reviewId: string,
+    payload: ClassReviewPatchPayload,
+  ): Observable<ClassReview> {
+    return this.bff.patch<ClassReview>(
+      `/v1/classes/${encodeURIComponent(classId)}/reviews/${encodeURIComponent(reviewId)}`,
+      payload,
+    );
+  }
+
+  deleteReview(classId: string, reviewId: string): Observable<void> {
+    return this.bff.delete<void>(
+      `/v1/classes/${encodeURIComponent(classId)}/reviews/${encodeURIComponent(reviewId)}`,
+    );
   }
 
   /**

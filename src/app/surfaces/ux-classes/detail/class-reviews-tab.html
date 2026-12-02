@@ -1,0 +1,217 @@
+<div class="reviews">
+  <div class="reviews__top">
+    @if (canSubmit() && !isClosed() && !hasOwnReview()) {
+      <button
+        type="button"
+        mat-flat-button
+        class="reviews__cta"
+        [disabled]="saving()"
+        (click)="toggleNewForm()"
+      >
+        Nova avaliação
+      </button>
+    }
+
+    @if (averageRating(); as avg) {
+      <span class="reviews__avg-chip">
+        Média {{ avg }} / 5 ({{ reviews().length }}
+        {{ reviews().length === 1 ? 'avaliação' : 'avaliações' }})
+      </span>
+    }
+  </div>
+
+  @if (isClosed()) {
+    <p class="reviews__closed-note" role="status">
+      Turma encerrada: novas avaliações estão bloqueadas.
+    </p>
+  }
+
+  @if (mutationError(); as err) {
+    <app-alert-banner [kind]="err.kind" [message]="err.message" />
+  }
+
+  @if (formOpen() && (editingReviewId() || (canSubmit() && !isClosed()))) {
+    <form
+      class="reviews__form-card"
+      [formGroup]="form"
+      (ngSubmit)="submitForm()"
+      aria-labelledby="review-form-heading"
+    >
+      <div class="reviews__form-header">
+        <h2 id="review-form-heading" class="reviews__form-title">
+          {{ editingReviewId() ? 'Editar sua avaliação' : 'Registrar avaliação anônima' }}
+        </h2>
+        <p class="reviews__form-caption">
+          Avaliação anônima conforme contrato LGPD — nenhum identificador de autor é exposto.
+        </p>
+      </div>
+
+      <mat-form-field appearance="outline" subscriptSizing="dynamic">
+        <mat-label>Nota</mat-label>
+        <mat-select formControlName="ordinalRating" required>
+          @for (opt of ratingOptions; track opt.value) {
+            <mat-option [value]="opt.value">{{ opt.label }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" subscriptSizing="dynamic">
+        <mat-label>Comentário (opcional)</mat-label>
+        <textarea
+          matInput
+          rows="3"
+          formControlName="text"
+          maxlength="1000"
+          placeholder="Compartilhe seu feedback sobre a turma..."
+        ></textarea>
+      </mat-form-field>
+
+      <div class="reviews__form-actions">
+        <button
+          type="button"
+          mat-stroked-button
+          class="reviews__cancel-btn"
+          [disabled]="saving()"
+          (click)="cancelForm()"
+        >
+          Cancelar
+        </button>
+        <button
+          type="submit"
+          mat-flat-button
+          class="reviews__submit-btn"
+          [disabled]="saving() || form.invalid"
+        >
+          {{
+            saving()
+              ? 'Salvando…'
+              : editingReviewId()
+                ? 'Salvar avaliação'
+                : 'Enviar avaliação'
+          }}
+        </button>
+      </div>
+    </form>
+  }
+
+  @if (loading()) {
+    <app-skeleton-block [lines]="3" label="Carregando avaliações da turma…" />
+  } @else if (error(); as err) {
+    <div class="reviews__error-panel">
+      <app-alert-banner [kind]="err.kind" [message]="err.message" />
+      <button
+        type="button"
+        mat-stroked-button
+        class="reviews__retry"
+        (click)="loadReviews()"
+      >
+        Tentar novamente
+      </button>
+    </div>
+  } @else if (reviews().length === 0) {
+    <app-empty-state
+      title="Nenhuma avaliação registrada ainda."
+      [message]="
+        canSubmit() && !isClosed()
+          ? 'Envie uma avaliação anônima sobre esta turma.'
+          : 'As avaliações anônimas feitas por alunos matriculados e docente aparecerão aqui.'
+      "
+    />
+  } @else if (isCompact()) {
+    <ul class="reviews__mobile-list" role="list">
+      @for (review of reviews(); track review.id) {
+        <li class="reviews__mobile-item" role="listitem">
+          <div class="reviews__mobile-header">
+            <span class="reviews__rating-badge">
+              {{ ratingLabel(review.ordinalRating) }}
+            </span>
+            <span class="reviews__date">{{ formatDate(review.createdAt) }}</span>
+          </div>
+          <p class="reviews__mobile-text">
+            {{ review.text?.trim() || 'Sem comentário.' }}
+          </p>
+          @if (review.id === ownReviewId()) {
+            <div class="reviews__row-actions">
+              <button
+                type="button"
+                mat-button
+                class="reviews__edit-btn"
+                [disabled]="saving()"
+                (click)="startEdit(review)"
+              >
+                Editar
+              </button>
+              <button
+                type="button"
+                mat-button
+                class="reviews__delete-btn"
+                [disabled]="saving()"
+                (click)="onDelete(review)"
+              >
+                Excluir
+              </button>
+            </div>
+          }
+        </li>
+      }
+    </ul>
+  } @else {
+    <div class="reviews__table-card">
+      <table mat-table [dataSource]="reviews()" class="reviews__table">
+        <ng-container matColumnDef="rating">
+          <th mat-header-cell *matHeaderCellDef>Nota</th>
+          <td mat-cell *matCellDef="let row">
+            <span class="reviews__rating-badge">
+              {{ ratingLabel(row.ordinalRating) }}
+            </span>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="text">
+          <th mat-header-cell *matHeaderCellDef>Comentário</th>
+          <td mat-cell *matCellDef="let row" class="reviews__cell-text">
+            {{ row.text?.trim() || '—' }}
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="createdAt">
+          <th mat-header-cell *matHeaderCellDef>Data</th>
+          <td mat-cell *matCellDef="let row" class="reviews__cell-date">
+            {{ formatDate(row.createdAt) }}
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="actions">
+          <th mat-header-cell *matHeaderCellDef>Ações</th>
+          <td mat-cell *matCellDef="let row">
+            @if (row.id === ownReviewId()) {
+              <div class="reviews__row-actions">
+                <button
+                  type="button"
+                  mat-button
+                  class="reviews__edit-btn"
+                  [disabled]="saving()"
+                  (click)="startEdit(row)"
+                >
+                  Editar
+                </button>
+                <button
+                  type="button"
+                  mat-button
+                  class="reviews__delete-btn"
+                  [disabled]="saving()"
+                  (click)="onDelete(row)"
+                >
+                  Excluir
+                </button>
+              </div>
+            }
+          </td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="displayedColumns()"></tr>
+        <tr mat-row *matRowDef="let row; columns: displayedColumns()"></tr>
+      </table>
+    </div>
+  }
+</div>
