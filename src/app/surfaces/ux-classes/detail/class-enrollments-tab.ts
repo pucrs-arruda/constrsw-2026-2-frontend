@@ -145,6 +145,9 @@ export class ClassEnrollmentsTab {
   }
 
   togglePicker(): void {
+    if (!this.canManage()) {
+      return;
+    }
     this.mutationError.set(null);
     this.pickerOpen.update((open) => !open);
   }

@@ -13,6 +13,8 @@ import { ClassesApiService } from '../data/classes-api.service';
 import {
   ClassItem,
   ClassPatchPayload,
+  ClassReview,
+  ClassReviewCreatePayload,
   ClassesLookups,
   StudentLookup,
 } from '../data/classes.models';
@@ -76,12 +78,25 @@ const SAMPLE_LOOKUPS: ClassesLookups = {
   ],
 };
 
+const SAMPLE_REVIEWS: ClassReview[] = [
+  {
+    id: 'rev-1',
+    enabled: true,
+    classId: 'cls-1',
+    ordinalRating: 'very_good',
+    text: 'Excelente didática',
+    createdAt: '2026-09-10T14:00:00Z',
+  },
+];
+
 describe('ClassDetailPage & ClassEnrollmentsTab (Stories 1.3 & 1.4)', () => {
   let compact$: BehaviorSubject<boolean>;
   let identityMe$: BehaviorSubject<IdentityMe>;
   let patchedPayload: ClassPatchPayload | null;
+  let createdReviewPayload: ClassReviewCreatePayload | null;
 
   beforeEach(async () => {
+    sessionStorage.clear();
     compact$ = new BehaviorSubject(false);
     identityMe$ = new BehaviorSubject<IdentityMe>({
       sub: 'u-1',
@@ -89,6 +104,7 @@ describe('ClassDetailPage & ClassEnrollmentsTab (Stories 1.3 & 1.4)', () => {
       papeis: ['administrator'],
     });
     patchedPayload = null;
+    createdReviewPayload = null;
 
     const bpObserver = {
       isMatched: (q: string) => (q.includes('599') ? compact$.value : true),
@@ -114,6 +130,20 @@ describe('ClassDetailPage & ClassEnrollmentsTab (Stories 1.3 & 1.4)', () => {
         });
       },
       deleteClass: () => of(undefined),
+      listReviews: () => of(SAMPLE_REVIEWS),
+      createReview: (_classId: string, payload: ClassReviewCreatePayload) => {
+        createdReviewPayload = payload;
+        return of({
+          id: 'rev-new',
+          enabled: true,
+          classId: 'cls-1',
+          ordinalRating: payload.ordinalRating,
+          text: payload.text ?? null,
+          createdAt: '2026-09-12T10:00:00Z',
+        });
+      },
+      patchReview: () => of(SAMPLE_REVIEWS[0]),
+      deleteReview: () => of(undefined),
     };
 
     await TestBed.configureTestingModule({
@@ -152,7 +182,12 @@ describe('ClassDetailPage & ClassEnrollmentsTab (Stories 1.3 & 1.4)', () => {
     const tabLabels = Array.from(el.querySelectorAll('[role="tab"]')).map((t) =>
       t.textContent?.trim(),
     );
-    expect(tabLabels).toEqual(['Alunos matriculados', 'Aulas', 'Reservas']);
+    expect(tabLabels).toEqual([
+      'Alunos matriculados',
+      'Aulas',
+      'Reservas',
+      'Avaliações',
+    ]);
 
     compact$.next(true);
     fixture.detectChanges();
@@ -255,5 +290,57 @@ describe('ClassDetailPage & ClassEnrollmentsTab (Stories 1.3 & 1.4)', () => {
     expect(buttons).not.toContain('Associar aluno existente');
     expect(buttons).not.toContain('Desassociar');
     expect(el.textContent).toContain('Caio Mendes');
+  });
+
+  it('shows anonymous reviews in Avaliações tab, hiding Nova avaliação for coordinator and allowing enrolled student to submit', () => {
+    identityMe$.next({
+      sub: 'u-coord',
+      email: 'coordinator@pucrs.br',
+      papeis: ['coordinator'],
+    });
+
+    const coordFixture = TestBed.createComponent(ClassDetailPage);
+    coordFixture.detectChanges();
+    coordFixture.componentInstance.onTabIndexChange(3);
+    coordFixture.detectChanges();
+
+    const coordEl = coordFixture.nativeElement as HTMLElement;
+    expect(coordEl.textContent).toContain('Excelente didática');
+    expect(
+      Array.from(coordEl.querySelectorAll('button')).map((b) =>
+        b.textContent?.trim(),
+      ),
+    ).not.toContain('Nova avaliação');
+
+    identityMe$.next({
+      sub: 'stu-1',
+      email: 'student@pucrs.br',
+      papeis: ['student'],
+    });
+
+    const stuFixture = TestBed.createComponent(ClassDetailPage);
+    stuFixture.detectChanges();
+    stuFixture.componentInstance.onTabIndexChange(3);
+    stuFixture.detectChanges();
+
+    const stuEl = stuFixture.nativeElement as HTMLElement;
+    const newReviewBtn = Array.from(stuEl.querySelectorAll('button')).find(
+      (b) => b.textContent?.trim() === 'Nova avaliação',
+    );
+    expect(newReviewBtn).toBeDefined();
+    newReviewBtn!.click();
+    stuFixture.detectChanges();
+
+    const submitBtn = Array.from(stuEl.querySelectorAll('button')).find(
+      (b) => b.textContent?.trim() === 'Enviar avaliação',
+    );
+    expect(submitBtn).toBeDefined();
+    submitBtn!.click();
+    stuFixture.detectChanges();
+
+    expect(createdReviewPayload).toEqual({
+      ordinalRating: 'very_good',
+      text: null,
+    });
   });
 });

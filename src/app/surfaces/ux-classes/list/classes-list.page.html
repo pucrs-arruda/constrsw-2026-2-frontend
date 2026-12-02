@@ -37,8 +37,8 @@
     </div>
   } @else if (classes().length === 0) {
     <app-empty-state
-      title="Nenhuma turma cadastrada ainda."
-      message="Abra uma nova turma para associar alunos, aulas e reservas do período."
+      [title]="canManage() ? 'Nenhuma turma cadastrada ainda.' : 'Nenhuma turma disponível para o seu perfil.'"
+      [message]="canManage() ? 'Abra uma nova turma para associar alunos, aulas e reservas do período.' : 'Você só visualiza turmas às quais está atribuído ou matriculado.'"
     >
       @if (canManage()) {
         <button
