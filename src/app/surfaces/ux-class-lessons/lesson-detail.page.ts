@@ -14,10 +14,11 @@ import { LessonsApiService } from './data/lessons-api.service';
 import { Lesson, LessonTopic, LessonUiError, displayLessonDate, lessonError, lessonPermissions } from './data/lessons.models';
 import { LessonFormData, LessonFormDialog } from './lesson-form.dialog';
 import { TopicFormData, TopicFormDialog } from './topic-form.dialog';
+import { LessonReservations } from '../ux-lesson-reservations/lesson-reservations';
 
 @Component({
   selector: 'app-lesson-detail-page', standalone: true,
-  imports: [RouterLink, MatButtonModule, MatIconModule, AlertBanner, EmptyState, SkeletonBlock],
+  imports: [RouterLink, MatButtonModule, MatIconModule, AlertBanner, EmptyState, SkeletonBlock, LessonReservations],
   templateUrl: './lesson-detail.page.html', styleUrl: './lesson-detail.page.scss',
 })
 export class LessonDetailPage {

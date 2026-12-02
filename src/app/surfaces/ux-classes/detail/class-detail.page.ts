@@ -46,6 +46,7 @@ import { ClassLessonsTab } from '../../ux-class-lessons/class-lessons-tab';
 import { ClassFormDialog, ClassFormDialogData } from '../list/class-form.dialog';
 import { ClassEnrollmentsTab } from './class-enrollments-tab';
 import { ReservationFormDialog } from './reservation-form.dialog';
+import { ClassReservationsTab } from '../../ux-lesson-reservations/class-reservations-tab';
 
 const TAB_KEYS = ['alunos', 'aulas', 'reservas'] as const;
 type TabKey = (typeof TAB_KEYS)[number];
@@ -64,6 +65,7 @@ const COMPACT_QUERY = '(max-width: 599.98px)';
     SkeletonBlock,
     ClassEnrollmentsTab,
     ClassLessonsTab,
+    ClassReservationsTab,
   ],
   templateUrl: './class-detail.page.html',
   styleUrl: './class-detail.page.scss',

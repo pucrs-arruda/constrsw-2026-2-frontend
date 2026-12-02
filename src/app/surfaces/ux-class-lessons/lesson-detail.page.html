@@ -44,6 +44,7 @@
         </ol>
       } @else { <app-empty-state title="Nenhum tópico cadastrado" message="Os tópicos e os itens do plano de ensino desta aula aparecerão aqui." /> }
     </section>
+    <app-lesson-reservations [lesson]="item" />
     <a mat-stroked-button [routerLink]="['/turmas', classId]" [queryParams]="{ aba: 'reservas' }">Ver reservas da turma</a>
     @if (permissions().edit) {
       <button
