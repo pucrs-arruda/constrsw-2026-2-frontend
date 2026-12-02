@@ -36,6 +36,20 @@ export function canWrite(identity: IdentityMe | null, reservation: Reservation):
   );
 }
 
+/** Papéis que o backend deixa ler reservas (`SecurityConfig`); `student` recebe 403 (NFR-LGPD-3). */
+export const RESERVATION_READERS = ['administrator', 'coordinator', 'professor'] as const;
+
+/**
+ * Pode ver o estado das reservas? Sem identidade (falha do `/identidade/me`) deixamos o backend decidir.
+ * Aprovado pelo Lucas em 02/12: para quem não lê, a tela nem chama `/reservations` nem mostra erro.
+ */
+export function canReadReservations(identity: IdentityMe | null): boolean {
+  if (!identity) {
+    return true;
+  }
+  return RESERVATION_READERS.some((role) => identity.papeis?.includes(role));
+}
+
 export interface ReservationUiError {
   kind: AlertBannerKind;
   message: string;

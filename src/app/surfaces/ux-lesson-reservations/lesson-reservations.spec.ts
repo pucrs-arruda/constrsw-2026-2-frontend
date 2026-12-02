@@ -112,6 +112,8 @@ describe('LessonReservations', () => {
     const res = http.expectOne(RESOURCES_URL);
     if (catalog) res.flush(catalog);
     else res.flush({}, { status: 503, statusText: 'x' });
+    // A lista só é pedida depois da identidade (o efeito roda na próxima detecção).
+    fixture.detectChanges();
   }
 
   function flushList(items: Reservation[]): void {
@@ -289,17 +291,21 @@ describe('LessonReservations', () => {
     expect(text()).toContain('Só o professor dono pode alterar.');
   });
 
-  it('aluno: a lista responde 403 e aparece o banner de recusa, sem lista', () => {
-    create({ sub: 's', papeis: ['student'], studentId: 's' });
-    http
-      .expectOne(LIST_URL)
-      .flush(
-        { status: 403, detail: 'O seu papel não tem permissão para esta operação.' },
-        { status: 403, statusText: 'Forbidden' },
-      );
+  it('aluno: a seção não aparece e nem lista nem catálogo são pedidos', () => {
+    fixture = TestBed.createComponent(LessonReservations);
+    fixture.componentRef.setInput('lesson', LESSON);
     fixture.detectChanges();
-    expect(text()).toContain('O seu papel não tem permissão para esta operação.');
-    expect(fixture.nativeElement.querySelector('table')).toBeNull();
+    http.expectOne(ME_URL).flush({ sub: 's', papeis: ['student'], studentId: 's' });
+    fixture.detectChanges();
+    http.expectNone(LIST_URL);
+    http.expectNone(RESOURCES_URL);
+    expect(text()).not.toContain('Reservas da aula');
+  });
+
+  it('coordenador lê a lista (sem ações)', () => {
+    create(COORDINATOR);
+    flushList([reservation()]);
+    expect(text()).toContain('Ativa');
   });
 
   it('401: limpa a sessão e vai para o login', () => {

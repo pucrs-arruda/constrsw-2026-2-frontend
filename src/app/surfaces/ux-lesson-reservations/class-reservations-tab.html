@@ -1,0 +1,126 @@
+<section
+  class="class-reservations"
+  aria-labelledby="class-reservations-heading"
+  [attr.aria-busy]="status() === 'loading'"
+>
+  <div class="cr-head">
+    <h2 id="class-reservations-heading">Reservas do período</h2>
+    @if (isClassProfessor()) {
+      <button mat-flat-button type="button" (click)="createReservation()">
+        <mat-icon fontSet="material-symbols-outlined" aria-hidden="true">add</mat-icon>
+        Nova reserva
+      </button>
+    }
+  </div>
+
+  <div class="cr-week" role="group" aria-label="Semana">
+    <button
+      mat-icon-button
+      type="button"
+      aria-label="Semana anterior"
+      [disabled]="!hasPrevious()"
+      (click)="previousWeek()"
+    >
+      <mat-icon fontSet="material-symbols-outlined" aria-hidden="true">chevron_left</mat-icon>
+    </button>
+    <span class="cr-week__chip">
+      <mat-icon fontSet="material-symbols-outlined" aria-hidden="true">calendar_month</mat-icon>
+      {{ weekText() }}
+    </span>
+    <button
+      mat-icon-button
+      type="button"
+      aria-label="Próxima semana"
+      [disabled]="!hasNext()"
+      (click)="nextWeek()"
+    >
+      <mat-icon fontSet="material-symbols-outlined" aria-hidden="true">chevron_right</mat-icon>
+    </button>
+  </div>
+
+  @if (weekNotice()) {
+    <p class="cr-notice" role="status">{{ weekNotice() }}</p>
+  }
+  @if (notice()) {
+    <p class="cr-notice" role="status">{{ notice() }}</p>
+  }
+  @if (banner(); as err) {
+    <app-alert-banner [kind]="err.kind" [message]="err.message" />
+  }
+
+  @switch (status()) {
+    @case ('loading') {
+      <app-skeleton-block [lines]="5" label="Carregando reservas do período…" />
+    }
+    @case ('error') {
+      <button mat-stroked-button type="button" (click)="retry()">Tentar novamente</button>
+    }
+    @default {
+      @if (weekLessons().length === 0) {
+        <app-empty-state title="Nenhuma aula da turma nesta semana." />
+      } @else if (compact()) {
+        <ul class="cr-agenda" role="list">
+          @for (entry of agenda(); track entry.day.iso) {
+            <li class="cr-agenda__day">
+              <h3>{{ entry.day.long }}</h3>
+              <ul role="list">
+                @for (cell of entry.cells; track cell.faixa) {
+                  <li>
+                    <a
+                      class="cr-agenda__item cr-cell--{{ cell.state }}"
+                      [routerLink]="['/turmas', classItem().id, 'aulas', cell.lessonId]"
+                      [attr.aria-label]="cell.ariaLabel"
+                    >
+                      <span class="cr-agenda__faixa">Faixa {{ cell.faixa }}</span>
+                      <span>{{ cell.text }}</span>
+                    </a>
+                  </li>
+                }
+              </ul>
+            </li>
+          }
+        </ul>
+      } @else {
+        <div class="cr-grid-wrap">
+          <table class="cr-grid" [attr.aria-label]="'Reservas das aulas da turma, ' + weekText()">
+            <thead>
+              <tr>
+                <th scope="col" class="cr-grid__row-head">Faixa</th>
+                @for (day of days(); track day.iso) {
+                  <th scope="col" [attr.aria-label]="day.long">{{ day.short }}</th>
+                }
+              </tr>
+            </thead>
+            <tbody>
+              @for (row of grid(); track $index) {
+                <tr>
+                  <th scope="row" class="cr-grid__row-head">{{ row[0].faixa }}</th>
+                  @for (cell of row; track cell.day.iso) {
+                    <td class="cr-cell--{{ cell.state }}">
+                      @if (cell.lessonId) {
+                        <a
+                          [routerLink]="['/turmas', classItem().id, 'aulas', cell.lessonId]"
+                          [attr.aria-label]="cell.ariaLabel"
+                          >{{ cell.text }}</a
+                        >
+                      }
+                    </td>
+                  }
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+      <div class="cr-legend" aria-label="Legenda">
+        <span><i class="cr-cell--none"></i>Sem aula</span>
+        @if (canRead()) {
+          <span><i class="cr-cell--free"></i>Sem reserva</span>
+          <span><i class="cr-cell--reserved"></i>Reservada</span>
+        } @else {
+          <span><i class="cr-cell--lesson"></i>Com aula</span>
+        }
+      </div>
+    }
+  }
+</section>

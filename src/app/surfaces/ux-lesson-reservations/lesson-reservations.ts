@@ -35,6 +35,7 @@ import {
 } from './reservation-edit.dialog';
 import {
   type ReservationUiError,
+  canReadReservations,
   canWrite,
   reservationError,
   resourceNames,
@@ -100,6 +101,11 @@ export class LessonReservations {
   readonly reservations = signal<Reservation[]>([]);
   readonly catalog = signal<ResourceView[] | null>(null);
   readonly identity = signal<IdentityMe | null>(null);
+  /** A lista só é pedida depois de saber quem é o usuário (o aluno não lê reservas). */
+  readonly identityResolved = signal(false);
+  readonly canRead = computed(
+    () => !this.identityResolved() || canReadReservations(this.identity()),
+  );
   readonly banner = signal<ReservationUiError | null>(null);
   readonly notice = signal('');
   readonly busy = signal(false);
@@ -132,22 +138,33 @@ export class LessonReservations {
       .me()
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
-        next: (identity) => this.identity.set(identity),
+        next: (identity) => this.resolveIdentity(identity),
         // Sem identidade: só a lista, sem botões (o backend decide de qualquer forma).
-        error: () => this.identity.set(null),
+        error: () => this.resolveIdentity(null),
       });
+    effect(() => {
+      const id = this.lesson().id;
+      if (!this.identityResolved() || !this.canRead()) {
+        return;
+      }
+      untracked(() => this.load(id));
+    });
+  }
+
+  private resolveIdentity(identity: IdentityMe | null): void {
+    this.identity.set(identity);
+    this.identityResolved.set(true);
+    if (!canReadReservations(identity)) {
+      return;
+    }
     this.resourcesApi
       .list()
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (resources) => this.catalog.set(resources),
-        // Catálogo fora (ex.: A17, 503 para student): a lista mostra os ids.
+        // Catálogo fora (ex.: 503 da BFF de resources): a lista mostra os ids.
         error: () => this.catalog.set(null),
       });
-    effect(() => {
-      const id = this.lesson().id;
-      untracked(() => this.load(id));
-    });
   }
 
   load(lessonId = this.lesson().id): void {
