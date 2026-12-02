@@ -11,6 +11,7 @@ import { AuthSession } from '../../shell/auth-session';
 import type { IdentityMe } from '../../shell/identity-api';
 import type { ResourceView } from '../ux-resources/resources-api';
 import { LessonReservations } from './lesson-reservations';
+import { ReservationCreateDialog } from './reservation-create.dialog';
 import { ReservationEditDialog } from './reservation-edit.dialog';
 import { GONE_MESSAGE } from './reservation-labels';
 import type { LessonRef, Reservation } from './reservations-api';
@@ -19,6 +20,8 @@ const BFF = environment.bffBaseUrl;
 const LIST_URL = `${BFF}/v1/reservations?lessonId=0f111111-1111-4111-8111-111111111108`;
 const ME_URL = `${BFF}/v1/identidade/me`;
 const RESOURCES_URL = `${BFF}/v1/resources`;
+const CLASS_ID = '0d111111-1111-4111-8111-111111111103';
+const CLASS_URL = `${BFF}/v1/classes/${CLASS_ID}`;
 
 const LESSON: LessonRef = {
   id: '0f111111-1111-4111-8111-111111111108',
@@ -112,6 +115,8 @@ describe('LessonReservations', () => {
     const res = http.expectOne(RESOURCES_URL);
     if (catalog) res.flush(catalog);
     else res.flush({}, { status: 503, statusText: 'x' });
+    // A lista só é pedida depois da identidade (o efeito roda na próxima detecção).
+    fixture.detectChanges();
   }
 
   function flushList(items: Reservation[]): void {
@@ -289,17 +294,21 @@ describe('LessonReservations', () => {
     expect(text()).toContain('Só o professor dono pode alterar.');
   });
 
-  it('aluno: a lista responde 403 e aparece o banner de recusa, sem lista', () => {
-    create({ sub: 's', papeis: ['student'], studentId: 's' });
-    http
-      .expectOne(LIST_URL)
-      .flush(
-        { status: 403, detail: 'O seu papel não tem permissão para esta operação.' },
-        { status: 403, statusText: 'Forbidden' },
-      );
+  it('aluno: a seção não aparece e nem lista nem catálogo são pedidos', () => {
+    fixture = TestBed.createComponent(LessonReservations);
+    fixture.componentRef.setInput('lesson', LESSON);
     fixture.detectChanges();
-    expect(text()).toContain('O seu papel não tem permissão para esta operação.');
-    expect(fixture.nativeElement.querySelector('table')).toBeNull();
+    http.expectOne(ME_URL).flush({ sub: 's', papeis: ['student'], studentId: 's' });
+    fixture.detectChanges();
+    http.expectNone(LIST_URL);
+    http.expectNone(RESOURCES_URL);
+    expect(text()).not.toContain('Reservas da aula');
+  });
+
+  it('coordenador lê a lista (sem ações)', () => {
+    create(COORDINATOR);
+    flushList([reservation()]);
+    expect(text()).toContain('Ativa');
   });
 
   it('401: limpa a sessão e vai para o login', () => {
@@ -342,5 +351,80 @@ describe('LessonReservations', () => {
     expect(fixture.nativeElement.querySelector('table')).not.toBeNull();
     expect(button('Editar')).toBeUndefined();
     expect(fixture.nativeElement.querySelectorAll('.lr-more').length).toBe(1);
+  });
+
+  describe('Nova reserva (3.2)', () => {
+    const FUTURE: LessonRef = { ...LESSON, classId: CLASS_ID };
+
+    beforeEach(() => {
+      vi.useFakeTimers({ toFake: ['Date'] });
+      vi.setSystemTime(new Date('2026-12-02T15:00:00Z'));
+    });
+
+    afterEach(() => vi.useRealTimers());
+
+    function openFor(lesson: LessonRef, identity: IdentityMe = PROFESSOR): void {
+      fixture = TestBed.createComponent(LessonReservations);
+      fixture.componentRef.setInput('lesson', lesson);
+      fixture.detectChanges();
+      http.expectOne(ME_URL).flush(identity);
+      http.expectOne(RESOURCES_URL).flush(CATALOG);
+      fixture.detectChanges();
+    }
+
+    it('professor da turma, aula futura: abre o diálogo com a aula fixa; criada → aviso e recarga', () => {
+      dialogResult = reservation({ id: 'nova' });
+      openFor(FUTURE);
+      http.expectOne(CLASS_URL).flush({ id: CLASS_ID, professorId: OWNER });
+      flushList([]);
+      button('add Nova reserva')!.click();
+      expect(opened[0]).toMatchObject({
+        component: ReservationCreateDialog,
+        data: { lesson: FUTURE },
+      });
+      flushList([reservation({ id: 'nova' })]);
+      expect(text()).toContain('Reserva criada.');
+    });
+
+    it('fechou sem criar: sem aviso e sem recarga', () => {
+      dialogResult = undefined;
+      openFor(FUTURE);
+      http.expectOne(CLASS_URL).flush({ id: CLASS_ID, professorId: OWNER });
+      flushList([]);
+      button('add Nova reserva')!.click();
+      fixture.detectChanges();
+      http.expectNone(LIST_URL);
+      expect(text()).not.toContain('Reserva criada.');
+    });
+
+    it('professor de outra turma: sem botão', () => {
+      openFor(FUTURE);
+      http.expectOne(CLASS_URL).flush({ id: CLASS_ID, professorId: OTHER });
+      flushList([]);
+      expect(button('add Nova reserva')).toBeUndefined();
+    });
+
+    it('aula que já passou: sem botão', () => {
+      openFor({ ...FUTURE, date: '2026-11-30' });
+      http.expectOne(CLASS_URL).flush({ id: CLASS_ID, professorId: OWNER });
+      http.expectOne((r) => r.url.endsWith('/v1/reservations')).flush([]);
+      fixture.detectChanges();
+      expect(button('add Nova reserva')).toBeUndefined();
+    });
+
+    it('turma não veio (403): sem botão e sem banner', () => {
+      openFor(FUTURE);
+      http.expectOne(CLASS_URL).flush({}, { status: 403, statusText: 'x' });
+      flushList([]);
+      expect(button('add Nova reserva')).toBeUndefined();
+      expect(fixture.nativeElement.querySelector('[role="alert"]')).toBeNull();
+    });
+
+    it('coordenador: não busca a turma e não vê o botão', () => {
+      openFor(FUTURE, COORDINATOR);
+      http.expectNone(CLASS_URL);
+      flushList([]);
+      expect(button('add Nova reserva')).toBeUndefined();
+    });
   });
 });

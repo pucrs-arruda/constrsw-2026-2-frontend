@@ -1,0 +1,186 @@
+:host {
+  display: block;
+  min-width: 0;
+  max-width: 100%;
+  overflow-x: clip;
+}
+
+.class-reservations {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding-block: 16px;
+}
+
+.cr-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+/* `font:` do tema sai inválido (A26); tamanho explícito, como nas outras telas do grupo 03. */
+h2 {
+  margin: 0;
+  font-size: 1.375rem;
+  line-height: 1.75rem;
+  font-weight: 400;
+}
+
+button,
+a {
+  min-height: 48px;
+}
+
+.cr-week {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.cr-week__chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 8px;
+  background: var(--mat-sys-tertiary-container);
+  color: var(--mat-sys-on-tertiary-container);
+  font-size: 0.875rem;
+  white-space: nowrap;
+}
+
+.cr-notice {
+  margin: 0;
+  color: var(--mat-sys-on-surface-variant);
+}
+
+/* Estados das células: texto sempre presente; a cor só reforça. */
+.cr-cell--none {
+  background: var(--mat-sys-surface-container-lowest);
+}
+
+.cr-cell--free,
+.cr-cell--lesson {
+  background: var(--mat-sys-surface-container);
+}
+
+.cr-cell--reserved {
+  background: var(--mat-sys-primary-container);
+  color: var(--mat-sys-on-primary-container);
+}
+
+/* Medium / expanded: grade 7 colunas × 15 faixas. */
+.cr-grid-wrap {
+  max-width: 100%;
+  overflow-x: clip;
+  border: 1px solid var(--mat-sys-outline);
+  border-radius: 12px;
+}
+
+.cr-grid {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  font-size: 0.875rem;
+}
+
+.cr-grid th,
+.cr-grid td {
+  border: 1px solid var(--mat-sys-outline-variant);
+  padding: 0;
+  text-align: center;
+  vertical-align: middle;
+  overflow-wrap: anywhere;
+}
+
+.cr-grid thead th {
+  padding: 10px 4px;
+  background: var(--mat-sys-surface-container);
+  color: var(--mat-sys-on-surface-variant);
+  font-weight: 600;
+}
+
+.cr-grid__row-head {
+  width: 56px;
+  padding: 8px 4px;
+  background: var(--mat-sys-surface-container);
+  font-weight: 600;
+}
+
+.cr-grid td a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px 4px;
+  color: inherit;
+  text-decoration: none;
+}
+
+.cr-grid td a:hover,
+.cr-grid td a:focus-visible {
+  text-decoration: underline;
+}
+
+.cr-grid td a:focus-visible,
+.cr-agenda__item:focus-visible {
+  outline: 2px solid var(--mat-sys-primary);
+  outline-offset: -2px;
+}
+
+/* Compact: lista por dia. */
+.cr-agenda,
+.cr-agenda ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.cr-agenda__day {
+  padding-block: 8px;
+  border-bottom: 1px solid var(--mat-sys-outline-variant);
+}
+
+.cr-agenda__day h3 {
+  margin: 0 0 8px;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.cr-agenda__item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 6px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  color: inherit;
+  text-decoration: none;
+}
+
+.cr-agenda__faixa {
+  font-weight: 600;
+}
+
+.cr-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  font-size: 0.875rem;
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.cr-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.cr-legend i {
+  width: 14px;
+  height: 14px;
+  border-radius: 4px;
+  border: 1px solid var(--mat-sys-outline-variant);
+}

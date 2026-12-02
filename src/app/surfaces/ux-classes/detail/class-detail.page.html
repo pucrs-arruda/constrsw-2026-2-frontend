@@ -74,12 +74,9 @@
         </mat-tab>
 
         <mat-tab label="Reservas">
-          <section class="class-detail__handoff" aria-label="Reservas do período">
-            <h2 class="class-detail__handoff-title">Reservas do período</h2>
-            <p class="class-detail__handoff-text">
-              Tela <strong>UX-LESSON-RESERVATIONS</strong> (Grupo 03 — Epic 3): grade faixa × dia e nova reserva vinculada às aulas da turma {{ classCode() }}.
-            </p>
-          </section>
+          <ng-template matTabContent>
+            <app-class-reservations-tab [classItem]="item" />
+          </ng-template>
         </mat-tab>
 
         <mat-tab label="Avaliações">

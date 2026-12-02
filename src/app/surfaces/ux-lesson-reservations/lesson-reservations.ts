@@ -27,7 +27,14 @@ import {
 } from '../../shared/ui';
 import { AuthSession } from '../../shell/auth-session';
 import { IdentityApi, type IdentityMe } from '../../shell/identity-api';
+import { ClassesApiService } from '../ux-classes/data/classes-api.service';
+import { toIsoDate, todayInSaoPaulo } from '../ux-occupancy/br-date';
 import { ResourcesApi, type ResourceView } from '../ux-resources/resources-api';
+import {
+  type ReservationCreateData,
+  ReservationCreateDialog,
+  type ReservationCreateResult,
+} from './reservation-create.dialog';
 import {
   type ReservationEditData,
   ReservationEditDialog,
@@ -35,6 +42,7 @@ import {
 } from './reservation-edit.dialog';
 import {
   type ReservationUiError,
+  canReadReservations,
   canWrite,
   reservationError,
   resourceNames,
@@ -85,6 +93,7 @@ export class LessonReservations {
 
   private readonly api = inject(ReservationsApi);
   private readonly resourcesApi = inject(ResourcesApi);
+  private readonly classesApi = inject(ClassesApiService);
   private readonly identityApi = inject(IdentityApi);
   private readonly session = inject(AuthSession);
   private readonly router = inject(Router);
@@ -100,9 +109,28 @@ export class LessonReservations {
   readonly reservations = signal<Reservation[]>([]);
   readonly catalog = signal<ResourceView[] | null>(null);
   readonly identity = signal<IdentityMe | null>(null);
+  /** A lista só é pedida depois de saber quem é o usuário (o aluno não lê reservas). */
+  readonly identityResolved = signal(false);
+  readonly canRead = computed(
+    () => !this.identityResolved() || canReadReservations(this.identity()),
+  );
   readonly banner = signal<ReservationUiError | null>(null);
   readonly notice = signal('');
   readonly busy = signal(false);
+  /** Professor da turma da aula (grupo 01); `null` enquanto não veio ou se falhou. */
+  readonly classProfessorId = signal<string | null>(null);
+
+  /** "Nova reserva" (3.2): professor da turma da aula, e só para aula de hoje em diante. */
+  readonly canCreate = computed(() => {
+    const identity = this.identity();
+    const owner = this.classProfessorId();
+    return (
+      !!owner &&
+      !!identity?.papeis?.includes('professor') &&
+      identity.professorId === owner &&
+      this.lesson().date >= toIsoDate(todayInSaoPaulo())
+    );
+  });
 
   readonly columns = ['resources', 'faixa', 'purpose', 'status'];
 
@@ -132,22 +160,76 @@ export class LessonReservations {
       .me()
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
-        next: (identity) => this.identity.set(identity),
+        next: (identity) => this.resolveIdentity(identity),
         // Sem identidade: só a lista, sem botões (o backend decide de qualquer forma).
-        error: () => this.identity.set(null),
+        error: () => this.resolveIdentity(null),
       });
+    effect(() => {
+      const id = this.lesson().id;
+      if (!this.identityResolved() || !this.canRead()) {
+        return;
+      }
+      untracked(() => this.load(id));
+    });
+    effect(() => {
+      const classId = this.lesson().classId;
+      const identity = this.identity();
+      if (!this.identityResolved()) {
+        return;
+      }
+      untracked(() => this.loadClass(classId, identity));
+    });
+  }
+
+  /** A turma só é pedida para quem pode ser o professor dela; falhou (403, 503) → sem botão, sem banner. */
+  private loadClass(classId: string | undefined, identity: IdentityMe | null): void {
+    this.classProfessorId.set(null);
+    if (!classId || !identity?.professorId || !identity.papeis?.includes('professor')) {
+      return;
+    }
+    this.classesApi
+      .getClass(classId)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (item) => this.classProfessorId.set(item?.professorId ?? null),
+        error: () => this.classProfessorId.set(null),
+      });
+  }
+
+  create(): void {
+    if (!this.canCreate() || this.busy()) {
+      return;
+    }
+    this.clearMessages();
+    openEditDialog<ReservationCreateDialog, ReservationCreateData, ReservationCreateResult>(
+      this.dialog,
+      ReservationCreateDialog,
+      this.breakpoints,
+      { data: { lesson: this.lesson() } },
+    )
+      .afterClosed()
+      .subscribe((created) => {
+        if (created) {
+          this.notice.set('Reserva criada.');
+          this.load();
+        }
+      });
+  }
+
+  private resolveIdentity(identity: IdentityMe | null): void {
+    this.identity.set(identity);
+    this.identityResolved.set(true);
+    if (!canReadReservations(identity)) {
+      return;
+    }
     this.resourcesApi
       .list()
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (resources) => this.catalog.set(resources),
-        // Catálogo fora (ex.: A17, 503 para student): a lista mostra os ids.
+        // Catálogo fora (ex.: 503 da BFF de resources): a lista mostra os ids.
         error: () => this.catalog.set(null),
       });
-    effect(() => {
-      const id = this.lesson().id;
-      untracked(() => this.load(id));
-    });
   }
 
   load(lessonId = this.lesson().id): void {
