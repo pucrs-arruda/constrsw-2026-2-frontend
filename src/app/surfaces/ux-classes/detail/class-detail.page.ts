@@ -23,7 +23,7 @@ import {
   openConfirmDialog,
   openEditDialog,
 } from '../../../shared/ui';
-import { IdentityApi } from '../../../shell/identity-api';
+import { IdentityApi, type IdentityMe } from '../../../shell/identity-api';
 import { ClassesApiService } from '../data/classes-api.service';
 import {
   ClassItem,
@@ -46,6 +46,7 @@ import {
 import { ClassLessonsTab } from '../../ux-class-lessons/class-lessons-tab';
 import { ClassFormDialog, ClassFormDialogData } from '../list/class-form.dialog';
 import { ClassEnrollmentsTab } from './class-enrollments-tab';
+import { ClassReviewsTab } from './class-reviews-tab';
 import { ReservationFormDialog } from './reservation-form.dialog';
 
 const TAB_KEYS = ['alunos', 'aulas', 'reservas', 'avaliacoes'] as const;
