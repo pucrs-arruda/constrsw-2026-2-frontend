@@ -1,0 +1,43 @@
+<app-edit-dialog-layout dialogTitle="Editar reserva" [closeDisabled]="saving()">
+  <form id="reservation-edit-form" [formGroup]="form" (ngSubmit)="save()" novalidate>
+    @if (error(); as err) {
+      <app-alert-banner [kind]="err.kind" [message]="err.message" />
+    }
+    <dl class="locked">
+      <div>
+        <dt>Data</dt>
+        <dd>{{ dateLabel }}</dd>
+      </div>
+      <div>
+        <dt>Faixa</dt>
+        <dd>{{ data.reservation.faixaId }}</dd>
+      </div>
+    </dl>
+    <p class="hint">A data e a faixa são as da aula e não mudam.</p>
+    <mat-form-field appearance="outline">
+      <mat-label>Recursos</mat-label>
+      <mat-select formControlName="resourceIds" multiple required>
+        @for (option of options(); track option.id) {
+          <mat-option [value]="option.id">{{ option.label }}</mat-option>
+        }
+      </mat-select>
+      @if (form.controls.resourceIds.hasError('required') && form.controls.resourceIds.touched) {
+        <mat-error>Escolha ao menos um recurso.</mat-error>
+      }
+    </mat-form-field>
+    <mat-form-field appearance="outline">
+      <mat-label>Finalidade</mat-label>
+      <input matInput formControlName="purpose" [attr.maxlength]="purposeMax" />
+      <mat-hint align="end">{{ form.controls.purpose.value.length }}/{{ purposeMax }}</mat-hint>
+      @if (form.controls.purpose.hasError('maxlength')) {
+        <mat-error>Use até {{ purposeMax }} caracteres.</mat-error>
+      }
+    </mat-form-field>
+  </form>
+  <div editActions>
+    <button mat-button type="button" mat-dialog-close [disabled]="saving()">Voltar</button>
+    <button mat-flat-button type="submit" form="reservation-edit-form" [disabled]="saving()">
+      {{ saving() ? 'Salvando…' : 'Salvar alterações' }}
+    </button>
+  </div>
+</app-edit-dialog-layout>
